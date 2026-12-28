@@ -10,6 +10,11 @@ const CLASSIC_MAX = 4;
 const TIERS = new Set(['classic', 'staple', 'wildcard']);
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+const SEED_MAX_LENGTH = 32;
+const SEED_LENGTH = 7;
+const SEED_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
+const COPY_LINK_LABEL = 'Gleichen Kartensatz teilen';
+
 const DRAG_THRESHOLD = 8;
 const AUTO_SCROLL_EDGE = 90;
 const AUTO_SCROLL_MAX = 16;
@@ -21,17 +26,20 @@ const EXPORT_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const state = {
   category: null,
   itemById: new Map(),
+  seed: '',
   deck: [],
   currentIndex: 0,
   placed: new Map(),
   selectedId: null,
   completed: false,
   exportBusy: false,
+  eventsBound: false,
 };
 
 let dom = null;
 let activeGesture = null;
 let suppressClickUntil = 0;
+let copyFeedbackTimer = 0;
 const invalidTimers = new WeakMap();
 
 /* Data loading and validation */
@@ -124,11 +132,110 @@ async function loadCategory(url) {
   return data;
 }
 
+/* Seed handling and deterministic randomness */
+
+function sanitizeSeed(value) {
+  if (typeof value !== 'string') return null;
+  const cleaned = value
+    .trim()
+    .toLowerCase()
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  if (!cleaned || cleaned.length > SEED_MAX_LENGTH) return null;
+  return SLUG_PATTERN.test(cleaned) ? cleaned : null;
+}
+
+function parseSeedFromHash(hash) {
+  const rawHash = String(hash || '').replace(/^#/, '');
+  if (!rawHash) return null;
+  try {
+    const params = new URLSearchParams(rawHash);
+    return sanitizeSeed(params.get('seed'));
+  } catch {
+    return null;
+  }
+}
+
+function generateSeed() {
+  let seed = '';
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    const values = new Uint32Array(SEED_LENGTH);
+    crypto.getRandomValues(values);
+    for (let i = 0; i < SEED_LENGTH; i += 1) {
+      seed += SEED_ALPHABET[values[i] % SEED_ALPHABET.length];
+    }
+  } else {
+    for (let i = 0; i < SEED_LENGTH; i += 1) {
+      seed += SEED_ALPHABET[Math.floor(Math.random() * SEED_ALPHABET.length)];
+    }
+  }
+  return seed;
+}
+
+function hashSeed(seed) {
+  let hash = 2166136261 >>> 0;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function createRng(seed) {
+  let value = hashSeed(seed);
+  return function next() {
+    value = (value + 0x6d2b79f5) >>> 0;
+    let t = value;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function updateSeedHash(seed) {
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  params.set('seed', seed);
+  const hash = `#${params.toString()}`;
+  if (window.location.hash === hash) return;
+  try {
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}${hash}`,
+    );
+  } catch {
+    window.location.hash = hash;
+  }
+}
+
+function updateSeedDisplay() {
+  if (!dom) return;
+  const label = `Seed: #${state.seed}`;
+  if (dom.seedLabel) {
+    dom.seedLabel.textContent = label;
+    dom.seedLabel.hidden = false;
+  }
+  if (dom.resultSeed) {
+    dom.resultSeed.textContent = label;
+    dom.resultSeed.hidden = false;
+  }
+}
+
+function applySeed(seed) {
+  state.seed = seed;
+  updateSeedHash(seed);
+  updateSeedDisplay();
+}
+
+function resolveInitialSeed() {
+  return parseSeedFromHash(window.location.hash) || generateSeed();
+}
+
 /* Draft drawing */
 
-function shuffleInPlace(list) {
+function shuffleInPlace(list, random) {
   for (let i = list.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [list[i], list[j]] = [list[j], list[i]];
   }
   return list;
@@ -138,12 +245,18 @@ function tierOf(item) {
   return item.tier || 'staple';
 }
 
-function drawRound(items) {
-  const classics = shuffleInPlace(items.filter((item) => tierOf(item) === 'classic'));
-  const others = shuffleInPlace(items.filter((item) => tierOf(item) !== 'classic'));
+function drawRound(items, random) {
+  const classics = shuffleInPlace(
+    items.filter((item) => tierOf(item) === 'classic'),
+    random,
+  );
+  const others = shuffleInPlace(
+    items.filter((item) => tierOf(item) !== 'classic'),
+    random,
+  );
 
   const wantedClassic =
-    CLASSIC_MIN + Math.floor(Math.random() * (CLASSIC_MAX - CLASSIC_MIN + 1));
+    CLASSIC_MIN + Math.floor(random() * (CLASSIC_MAX - CLASSIC_MIN + 1));
   const classicCount = Math.min(wantedClassic, classics.length, SLOT_COUNT);
   const otherCount = SLOT_COUNT - classicCount;
 
@@ -152,12 +265,15 @@ function drawRound(items) {
 
   if (chosen.length < SLOT_COUNT) {
     const chosenIds = new Set(chosen.map((item) => item.id));
-    const fallback = shuffleInPlace(items.filter((item) => !chosenIds.has(item.id)));
+    const fallback = shuffleInPlace(
+      items.filter((item) => !chosenIds.has(item.id)),
+      random,
+    );
     chosen.push(...fallback.slice(0, SLOT_COUNT - chosen.length));
   }
 
   // Final Fisher-Yates shuffle for the pool order.
-  return shuffleInPlace(chosen);
+  return shuffleInPlace(chosen, random);
 }
 
 /* Rendering */
@@ -639,6 +755,7 @@ function finishRound() {
   dom.exportStatus.textContent = '';
   dom.draftScreen.hidden = true;
   dom.resultScreen.hidden = false;
+  updateSeedDisplay();
 
   announce('Alle 10 Ränge sind belegt. Deine Rangfolge ist fertig.');
   updateShareButton();
@@ -647,8 +764,11 @@ function finishRound() {
 
 function startRound() {
   if (!state.category) return;
+  if (!state.seed) applySeed(resolveInitialSeed());
 
-  const roundItems = drawRound(state.category.items);
+  resetCopyFeedback();
+  const random = createRng(state.seed);
+  const roundItems = drawRound(state.category.items, random);
   state.deck = roundItems.map((item) => item.id);
   state.currentIndex = 0;
   state.placed = new Map();
@@ -665,6 +785,7 @@ function startRound() {
   setExportBusy(false);
   renderDraft();
   updateShareButton();
+  updateSeedDisplay();
   const firstItem = getCurrentItem();
   announce(
     firstItem
@@ -672,6 +793,18 @@ function startRound() {
       : 'Wähle eine Karte aus und ordne sie einem freien Rang zu.',
   );
   window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function startNewRound() {
+  if (!state.category) return;
+  let nextSeed = generateSeed();
+  let attempts = 0;
+  while (nextSeed === state.seed && attempts < 10) {
+    nextSeed = generateSeed();
+    attempts += 1;
+  }
+  applySeed(nextSeed);
+  startRound();
 }
 
 /* Canvas PNG export */
@@ -971,8 +1104,82 @@ function setExportBusy(busy) {
   state.exportBusy = busy;
   dom.exportBtn.disabled = busy;
   dom.shareBtn.disabled = busy;
+  dom.copyLinkBtn.disabled = busy;
   dom.restartBtn.disabled = busy;
   dom.exportBtn.textContent = busy ? 'PNG wird erstellt …' : 'Als PNG speichern';
+}
+
+function resetCopyFeedback() {
+  window.clearTimeout(copyFeedbackTimer);
+  copyFeedbackTimer = 0;
+  if (dom && dom.copyLinkBtn) {
+    dom.copyLinkBtn.textContent = COPY_LINK_LABEL;
+    dom.copyLinkBtn.classList.remove('is-copied');
+  }
+}
+
+function showCopyFeedback(message) {
+  if (!dom || !dom.copyLinkBtn) return;
+  window.clearTimeout(copyFeedbackTimer);
+  dom.copyLinkBtn.textContent = message;
+  dom.copyLinkBtn.classList.add('is-copied');
+  dom.exportStatus.textContent = message;
+  copyFeedbackTimer = window.setTimeout(() => {
+    copyFeedbackTimer = 0;
+    dom.copyLinkBtn.textContent = COPY_LINK_LABEL;
+    dom.copyLinkBtn.classList.remove('is-copied');
+    if (dom.exportStatus.textContent === message) dom.exportStatus.textContent = '';
+  }, 2000);
+}
+
+function getShareUrl() {
+  const encodedSeed = encodeURIComponent(state.seed);
+  try {
+    const url = new URL(window.location.href);
+    url.hash = `seed=${encodedSeed}`;
+    return url.toString();
+  } catch {
+    return `${window.location.href.split('#')[0]}#seed=${encodedSeed}`;
+  }
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall back to a temporary input field below.
+    }
+  }
+
+  const input = document.createElement('textarea');
+  input.value = text;
+  input.setAttribute('readonly', '');
+  input.style.position = 'fixed';
+  input.style.top = '-1000px';
+  input.style.opacity = '0';
+  document.body.append(input);
+  input.focus();
+  input.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    copied = false;
+  }
+  input.remove();
+
+  if (copied) return true;
+  window.prompt('Link zum Kopieren:', text);
+  return false;
+}
+
+async function handleCopyLinkClick() {
+  if (!state.seed) return;
+  const url = getShareUrl();
+  const copied = await copyText(url);
+  showCopyFeedback(copied ? 'Link kopiert!' : 'Link zum Kopieren angezeigt');
 }
 
 async function handleExportClick() {
@@ -1038,6 +1245,8 @@ function cacheDom() {
     app: document.getElementById('app'),
     status: document.getElementById('status'),
     categoryLabel: document.getElementById('category-label'),
+    seedLabel: document.getElementById('seed-label'),
+    resultSeed: document.getElementById('result-seed'),
     draftScreen: document.getElementById('draft-screen'),
     resultScreen: document.getElementById('result-screen'),
     pool: document.getElementById('pool'),
@@ -1048,6 +1257,7 @@ function cacheDom() {
     resultCategory: document.getElementById('result-category'),
     exportBtn: document.getElementById('export-btn'),
     shareBtn: document.getElementById('share-btn'),
+    copyLinkBtn: document.getElementById('copy-link-btn'),
     restartBtn: document.getElementById('restart-btn'),
     exportStatus: document.getElementById('export-status'),
     canvas: document.getElementById('export-canvas'),
@@ -1055,9 +1265,13 @@ function cacheDom() {
 }
 
 function bindEvents() {
-  dom.restartBtn.addEventListener('click', startRound);
+  if (state.eventsBound) return;
+  state.eventsBound = true;
+
+  dom.restartBtn.addEventListener('click', startNewRound);
   dom.exportBtn.addEventListener('click', handleExportClick);
   dom.shareBtn.addEventListener('click', handleShareClick);
+  dom.copyLinkBtn.addEventListener('click', handleCopyLinkClick);
 
   dom.app.addEventListener('click', handleClick);
   dom.app.addEventListener('pointerdown', handlePointerDown);
@@ -1082,6 +1296,7 @@ function showError(error) {
 async function init() {
   cacheDom();
   bindEvents();
+  applySeed(resolveInitialSeed());
 
   try {
     const category = await loadCategory(DATASET_URL);
