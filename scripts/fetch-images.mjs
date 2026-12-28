@@ -208,6 +208,10 @@ function sleep(ms) {
   });
 }
 
+function retryDelayMs(attempt) {
+  return Math.min(attempt * 1200, 5000);
+}
+
 let lastRequestAt = 0;
 
 async function paceRequest() {
@@ -452,7 +456,7 @@ async function downloadImage(url, expectedMime) {
         throw error;
       }
       if (attempt < MAX_ATTEMPTS) {
-        await sleep(attempt * 1200);
+        await sleep(retryDelayMs(attempt));
       }
     }
   }
