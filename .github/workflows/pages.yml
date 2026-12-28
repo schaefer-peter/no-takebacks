@@ -49,6 +49,8 @@ jobs:
           for item in index.html style.css app.js data assets; do
             if [ -e "$item" ]; then
               cp -R "$item" _site/
+            else
+              echo "::warning::$item nicht vorhanden – wird übersprungen."
             fi
           done
           touch _site/.nojekyll
