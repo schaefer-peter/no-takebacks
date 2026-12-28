@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Daten validieren
+        run: |
+          if compgen -G "data/*.json" > /dev/null; then
+            node scripts/validate-data.mjs
+          else
+            echo "::notice::Keine data/*.json gefunden – Datenvalidierung wird übersprungen."
+          fi
+
+      - name: app.js syntaktisch prüfen
+        run: |
+          if [ -f app.js ]; then
+            node --check app.js
+          else
+            echo "::notice::app.js nicht vorhanden – Syntaxprüfung wird übersprungen."
+          fi
