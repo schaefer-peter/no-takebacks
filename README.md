@@ -9,7 +9,7 @@ Eine Kategorie (Start: **Kartoffelgerichte**, später weitere) wird als feste Au
 ## Status
 
 - [x] Projekt-Setup und [SPEC.md](SPEC.md) für v1
-- [ ] Umsetzung v1 (siehe SPEC.md)
+- [x] Umsetzung v1 (siehe SPEC.md)
 
 ## Technik
 
@@ -19,4 +19,14 @@ Reines HTML, CSS und JavaScript – kein npm, kein Bundler, keine Abhängigkeite
 - `style.css`
 - `app.js`
 - `data/potatoes.json`
-- `assets/potatoes/`
+- `assets/potatoes/` (Ablage der lokalen WebP-Bilder, siehe [`assets/potatoes/README.md`](assets/potatoes/README.md))
+
+## Lokal starten
+
+Die App braucht einen HTTP-Server (kein `file://`), zum Beispiel:
+
+```bash
+python3 -m http.server 8000
+```
+
+Danach `http://localhost:8000/` öffnen. Fehlende Gerichtbilder werden automatisch durch einen Platzhalter ersetzt.

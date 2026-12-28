@@ -1,5 +1,306 @@
 {
   "id": "potatoes",
   "name": "Kartoffelgerichte",
-  "items": []
+  "items": [
+    {
+      "id": "pommes",
+      "name": "Pommes",
+      "image": "assets/potatoes/pommes.webp",
+      "tier": "classic"
+    },
+    {
+      "id": "kartoffelpueree",
+      "name": "Kartoffelpüree",
+      "image": "assets/potatoes/kartoffelpueree.webp",
+      "tier": "classic"
+    },
+    {
+      "id": "bratkartoffeln",
+      "name": "Bratkartoffeln",
+      "image": "assets/potatoes/bratkartoffeln.webp",
+      "tier": "classic"
+    },
+    {
+      "id": "kartoffelsalat",
+      "name": "Kartoffelsalat",
+      "image": "assets/potatoes/kartoffelsalat.webp",
+      "tier": "classic"
+    },
+    {
+      "id": "salzkartoffeln",
+      "name": "Salzkartoffeln",
+      "image": "assets/potatoes/salzkartoffeln.webp",
+      "tier": "classic"
+    },
+    {
+      "id": "ofenkartoffel",
+      "name": "Ofenkartoffel",
+      "image": "assets/potatoes/ofenkartoffel.webp",
+      "tier": "classic"
+    },
+    {
+      "id": "kartoffelsuppe",
+      "name": "Kartoffelsuppe",
+      "image": "assets/potatoes/kartoffelsuppe.webp",
+      "tier": "classic"
+    },
+    {
+      "id": "kartoffelgratin",
+      "name": "Kartoffelgratin",
+      "image": "assets/potatoes/kartoffelgratin.webp",
+      "tier": "classic"
+    },
+    {
+      "id": "kartoffelkloesse",
+      "name": "Kartoffelklöße",
+      "image": "assets/potatoes/kartoffelkloesse.webp",
+      "tier": "classic"
+    },
+    {
+      "id": "roesti",
+      "name": "Rösti",
+      "image": "assets/potatoes/roesti.webp",
+      "tier": "classic"
+    },
+    {
+      "id": "chips",
+      "name": "Chips",
+      "image": "assets/potatoes/chips.webp",
+      "tier": "classic"
+    },
+    {
+      "id": "kartoffelauflauf",
+      "name": "Kartoffelauflauf",
+      "image": "assets/potatoes/kartoffelauflauf.webp",
+      "tier": "classic"
+    },
+    {
+      "id": "pellkartoffeln",
+      "name": "Pellkartoffeln",
+      "image": "assets/potatoes/pellkartoffeln.webp",
+      "tier": "classic"
+    },
+    {
+      "id": "kartoffelspalten",
+      "name": "Kartoffelspalten",
+      "image": "assets/potatoes/kartoffelspalten.webp",
+      "tier": "classic"
+    },
+    {
+      "id": "kartoffelpfanne",
+      "name": "Kartoffelpfanne",
+      "image": "assets/potatoes/kartoffelpfanne.webp",
+      "tier": "classic"
+    },
+    {
+      "id": "suesskartoffeln",
+      "name": "Süßkartoffeln",
+      "image": "assets/potatoes/suesskartoffeln.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "kartoffelkroketten",
+      "name": "Kartoffelkroketten",
+      "image": "assets/potatoes/kartoffelkroketten.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "kartoffeltaschen",
+      "name": "Kartoffeltaschen",
+      "image": "assets/potatoes/kartoffeltaschen.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "kartoffelbrot",
+      "name": "Kartoffelbrot",
+      "image": "assets/potatoes/kartoffelbrot.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "kartoffelplaetzchen",
+      "name": "Kartoffelplätzchen",
+      "image": "assets/potatoes/kartoffelplaetzchen.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "kartoffelpuffer",
+      "name": "Kartoffelpuffer",
+      "image": "assets/potatoes/kartoffelpuffer.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "reibekuchen",
+      "name": "Reibekuchen",
+      "image": "assets/potatoes/reibekuchen.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "kartoffelomelett",
+      "name": "Kartoffelomelett",
+      "image": "assets/potatoes/kartoffelomelett.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "kartoffelgulasch",
+      "name": "Kartoffelgulasch",
+      "image": "assets/potatoes/kartoffelgulasch.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "kartoffelcurry",
+      "name": "Kartoffelcurry",
+      "image": "assets/potatoes/kartoffelcurry.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "kartoffelspiesse",
+      "name": "Kartoffelspieße",
+      "image": "assets/potatoes/kartoffelspiesse.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "kartoffelwrap",
+      "name": "Kartoffel-Wrap",
+      "image": "assets/potatoes/kartoffelwrap.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "kartoffelsticks",
+      "name": "Kartoffelsticks",
+      "image": "assets/potatoes/kartoffelsticks.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "kartoffelpizza",
+      "name": "Kartoffelpizza",
+      "image": "assets/potatoes/kartoffelpizza.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "kartoffelquiche",
+      "name": "Kartoffelquiche",
+      "image": "assets/potatoes/kartoffelquiche.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "kartoffelbaellchen",
+      "name": "Kartoffelbällchen",
+      "image": "assets/potatoes/kartoffelbaellchen.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "kartoffel-hack-auflauf",
+      "name": "Kartoffel-Hack-Auflauf",
+      "image": "assets/potatoes/kartoffel-hack-auflauf.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "suesskartoffel-curry",
+      "name": "Süßkartoffel-Curry",
+      "image": "assets/potatoes/suesskartoffel-curry.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "suesskartoffel-bowl",
+      "name": "Süßkartoffel-Bowl",
+      "image": "assets/potatoes/suesskartoffel-bowl.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "kartoffel-spinat-auflauf",
+      "name": "Kartoffel-Spinat-Auflauf",
+      "image": "assets/potatoes/kartoffel-spinat-auflauf.webp",
+      "tier": "staple"
+    },
+    {
+      "id": "kartoffel-smileys",
+      "name": "Kartoffel-Smileys",
+      "image": "assets/potatoes/kartoffel-smileys.webp",
+      "tier": "wildcard"
+    },
+    {
+      "id": "rohe-kartoffel",
+      "name": "Rohe Kartoffel",
+      "image": "assets/potatoes/rohe-kartoffel.webp",
+      "tier": "wildcard"
+    },
+    {
+      "id": "kartoffelkuchen",
+      "name": "Kartoffelkuchen",
+      "image": "assets/potatoes/kartoffelkuchen.webp",
+      "tier": "wildcard"
+    },
+    {
+      "id": "kartoffelkekse",
+      "name": "Kartoffelkekse",
+      "image": "assets/potatoes/kartoffelkekse.webp",
+      "tier": "wildcard"
+    },
+    {
+      "id": "kartoffel-eis",
+      "name": "Kartoffel-Eis",
+      "image": "assets/potatoes/kartoffel-eis.webp",
+      "tier": "wildcard"
+    },
+    {
+      "id": "kartoffel-brownies",
+      "name": "Kartoffel-Brownies",
+      "image": "assets/potatoes/kartoffel-brownies.webp",
+      "tier": "wildcard"
+    },
+    {
+      "id": "kartoffel-waffeln",
+      "name": "Kartoffel-Waffeln",
+      "image": "assets/potatoes/kartoffel-waffeln.webp",
+      "tier": "wildcard"
+    },
+    {
+      "id": "kartoffel-tarte",
+      "name": "Kartoffel-Tarte",
+      "image": "assets/potatoes/kartoffel-tarte.webp",
+      "tier": "wildcard"
+    },
+    {
+      "id": "kartoffel-ramen",
+      "name": "Kartoffel-Ramen",
+      "image": "assets/potatoes/kartoffel-ramen.webp",
+      "tier": "wildcard"
+    },
+    {
+      "id": "kartoffel-sushi",
+      "name": "Kartoffel-Sushi",
+      "image": "assets/potatoes/kartoffel-sushi.webp",
+      "tier": "wildcard"
+    },
+    {
+      "id": "kartoffel-burrito",
+      "name": "Kartoffel-Burrito",
+      "image": "assets/potatoes/kartoffel-burrito.webp",
+      "tier": "wildcard"
+    },
+    {
+      "id": "kartoffel-nachos",
+      "name": "Kartoffel-Nachos",
+      "image": "assets/potatoes/kartoffel-nachos.webp",
+      "tier": "wildcard"
+    },
+    {
+      "id": "kartoffel-schokolade",
+      "name": "Kartoffel-Schokolade",
+      "image": "assets/potatoes/kartoffel-schokolade.webp",
+      "tier": "wildcard"
+    },
+    {
+      "id": "kartoffel-tiramisu",
+      "name": "Kartoffel-Tiramisu",
+      "image": "assets/potatoes/kartoffel-tiramisu.webp",
+      "tier": "wildcard"
+    },
+    {
+      "id": "kartoffel-milkshake",
+      "name": "Kartoffel-Milkshake",
+      "image": "assets/potatoes/kartoffel-milkshake.webp",
+      "tier": "wildcard"
+    }
+  ]
 }
