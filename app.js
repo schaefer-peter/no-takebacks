@@ -13,7 +13,7 @@ const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SEED_MAX_LENGTH = 32;
 const SEED_LENGTH = 7;
 const SEED_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
-const COPY_LINK_LABEL = 'Gleiche Runde teilen';
+const COPY_LINK_LABEL = 'Gleichen Kartensatz teilen';
 
 const DRAG_THRESHOLD = 8;
 const AUTO_SCROLL_EDGE = 90;
@@ -33,6 +33,7 @@ const state = {
   selectedId: null,
   completed: false,
   exportBusy: false,
+  eventsBound: false,
 };
 
 let dom = null;
@@ -138,11 +139,10 @@ function sanitizeSeed(value) {
   const cleaned = value
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, '-')
     .replace(/-+/g, '-')
-    .slice(0, SEED_MAX_LENGTH)
     .replace(/^-+|-+$/g, '');
-  return cleaned || null;
+  if (!cleaned || cleaned.length > SEED_MAX_LENGTH) return null;
+  return SLUG_PATTERN.test(cleaned) ? cleaned : null;
 }
 
 function parseSeedFromHash(hash) {
@@ -193,7 +193,9 @@ function createRng(seed) {
 }
 
 function updateSeedHash(seed) {
-  const hash = `#seed=${encodeURIComponent(seed)}`;
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  params.set('seed', seed);
+  const hash = `#${params.toString()}`;
   if (window.location.hash === hash) return;
   try {
     window.history.replaceState(
@@ -762,6 +764,7 @@ function finishRound() {
 
 function startRound() {
   if (!state.category) return;
+  if (!state.seed) applySeed(resolveInitialSeed());
 
   resetCopyFeedback();
   const random = createRng(state.seed);
@@ -795,7 +798,11 @@ function startRound() {
 function startNewRound() {
   if (!state.category) return;
   let nextSeed = generateSeed();
-  while (nextSeed === state.seed) nextSeed = generateSeed();
+  let attempts = 0;
+  while (nextSeed === state.seed && attempts < 10) {
+    nextSeed = generateSeed();
+    attempts += 1;
+  }
   applySeed(nextSeed);
   startRound();
 }
@@ -1126,9 +1133,14 @@ function showCopyFeedback(message) {
 }
 
 function getShareUrl() {
-  const url = new URL(window.location.href);
-  url.hash = `seed=${encodeURIComponent(state.seed)}`;
-  return url.toString();
+  const encodedSeed = encodeURIComponent(state.seed);
+  try {
+    const url = new URL(window.location.href);
+    url.hash = `seed=${encodedSeed}`;
+    return url.toString();
+  } catch {
+    return `${window.location.href.split('#')[0]}#seed=${encodedSeed}`;
+  }
 }
 
 async function copyText(text) {
@@ -1253,6 +1265,9 @@ function cacheDom() {
 }
 
 function bindEvents() {
+  if (state.eventsBound) return;
+  state.eventsBound = true;
+
   dom.restartBtn.addEventListener('click', startNewRound);
   dom.exportBtn.addEventListener('click', handleExportClick);
   dom.shareBtn.addEventListener('click', handleShareClick);
