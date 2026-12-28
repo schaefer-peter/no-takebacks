@@ -30,3 +30,25 @@ python3 -m http.server 8000
 ```
 
 Danach `http://localhost:8000/` öffnen. Fehlende Gerichtbilder werden automatisch durch einen Platzhalter ersetzt.
+
+## Bilder abrufen (Hybrid-Workflow)
+
+Fehlende Gerichtbilder werden über die Wikimedia-Commons-API gesucht, nach
+`tmp/raw-images/<id>.<ext>` geladen und in `tmp/image-manifest.json`
+(Quelle, Lizenz, Autor*in) protokolliert. Suchbegriffe lassen sich optional in
+`scripts/image-queries.json` pro ID überschreiben. Vorhandene
+`assets/potatoes/<id>.webp` werden übersprungen.
+
+```bash
+# 1. Suchtreffer, Bild-URL und Lizenz prüfen (nichts schreiben)
+node scripts/fetch-images.mjs --dry-run
+
+# 2. Fehlende Rohbilder herunterladen (optional --limit=3, --only=id1,id2, --force)
+node scripts/fetch-images.mjs
+
+# 3. Rohbilder zuschneiden und als WebP nach assets/potatoes/ schreiben
+./scripts/optimize-images.sh
+```
+
+Die Quellen-Tabelle in [`docs/image-sources.md`](docs/image-sources.md) wird
+anschließend aus dem Manifest ergänzt.
