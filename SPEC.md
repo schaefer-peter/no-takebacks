@@ -1,0 +1,127 @@
+# NoTakebacks – SPEC v1
+
+## 1. Ziel
+
+NoTakebacks ist ein Blind-Draft-Ranking als statische Web-App: Nutzerinnen und Nutzer bringen eine feste Auswahl von Gerichten in eine Rangfolge von 1 bis 10 – nur anhand von Bild und Name, ohne Bewertungen, Punkte oder Beschreibungen. v1 ist bewusst klein und kommt ohne Framework, Build-Step, Backend oder Login aus.
+
+## 2. Scope v1
+
+- Eine Kategorie: **Kartoffelgerichte** (10 Gerichte).
+- Blind-Draft mit den Rängen 1–10; jeder Rang wird genau einmal vergeben, nichts wird überschrieben.
+- Karten zeigen ausschließlich Bild und Name.
+- Bedienung per Drag & Drop, mit Tap-Fallback (Touch).
+- Abschluss-Screen mit der finalen Rangfolge und PNG-Export über Canvas.
+- Reine statische Dateien, direkt auf GitHub Pages lauffähig.
+
+## 3. Nicht in v1
+
+- Weitere Kategorien in der Oberfläche (Struktur und Datenmodell sind darauf vorbereitet).
+- Speichern oder Teilen von Ergebnissen, Konten, Backend, Tracking.
+- Bilder-Upload oder Anlegen/Bearbeiten von Kategorien im Browser.
+- Kommentare, Punkte, Schulnoten oder Teil-Rankings.
+
+## 4. Statische Struktur
+
+```text
+index.html            Seite, Markup, Canvas-Export-Button
+style.css             komplettes Styling (responsiv, touch-freundlich)
+app.js                gesamte Logik (Daten laden, Draft, Tap/Drag, Export)
+data/potatoes.json    Kategorie + 10 Gerichte
+assets/potatoes/      Bilder der Gerichte
+```
+
+Regeln:
+
+- Keine Frameworks, keine Build-Tools, keine externen Abhängigkeiten oder CDNs – nur HTML, CSS, JS.
+- Alle Pfade relativ (kein führendes `/`), damit die App unter `https://<user>.github.io/no-takebacks/` läuft.
+- `app.js` und `style.css` werden von `index.html` eingebunden; die App wird über HTTP ausgeliefert (GitHub Pages oder lokaler Static-Server), nicht per `file://`.
+
+## 5. Datenmodell
+
+`data/potatoes.json`:
+
+```json
+{
+  "id": "potatoes",
+  "name": "Kartoffelgerichte",
+  "items": [
+    {
+      "id": "bratkartoffeln",
+      "name": "Bratkartoffeln",
+      "image": "assets/potatoes/bratkartoffeln.jpg"
+    }
+  ]
+}
+```
+
+- `id`: eindeutiger Slug der Kategorie bzw. des Gerichts.
+- `name`: Anzeigename auf der Karte (und `alt`-Text des Bildes).
+- `image`: relativer Pfad zum Bild in `assets/potatoes/`.
+- v1: genau 10 Einträge in `items` mit eindeutigen `id`s.
+- Später weitere Kategorien: `data/<id>.json` + `assets/<id>/`; die aktive Kategorie wird in `app.js` gewählt, die Logik bleibt gleich.
+
+## 6. Ablauf & Draft-Regeln
+
+### 6.1 Start
+
+- Die Kategorie-Daten werden per `fetch` geladen; Fehler (nicht ladbar, ungültiges JSON, nicht genau 10 Items, doppelte `id`s) erscheinen als verständliche Meldung.
+- Die 10 Karten werden gemischt und im Pool angezeigt.
+- Die 10 Rang-Plätze sind leer und mit „1“ bis „10“ beschriftet. **Rang 1 ist die beste Platzierung**, Rang 10 die schlechteste.
+- Der Zustand wird nicht gespeichert; ein Neuladen startet den Draft neu.
+
+### 6.2 Karten (blind)
+
+- Jede Karte zeigt **nur Bild und Name**.
+- Keine Punkte, Sterne, Noten, Beschreibungen, Zutaten, Preise oder sonstige Hinweise auf eine Reihenfolge.
+- Die Reihenfolge im Pool ist zufällig gemischt und bleibt während des Drafts unverändert.
+
+### 6.3 Zuweisen
+
+- **Drag & Drop:** Karte aus dem Pool auf einen freien Rang ziehen und dort loslassen → Karte ist zugewiesen.
+- **Tap-Fallback:** Karte antippen (wird ausgewählt und hervorgehoben), dann freien Rang antippen → zugewiesen. Erneutes Antippen der Karte hebt die Auswahl auf.
+- **Belegter Rang:** Zuweisen ist nicht möglich. Der Rang bleibt unverändert, die Karte wird nicht abgelegt; kurzes visuelles Feedback (z. B. Rahmen/Wackeln) am Rang.
+- Es gibt **kein Überschreiben, kein Verdrängen und kein automatisches Umsortieren**.
+
+### 6.4 Korrigieren
+
+- Eine zugewiesene Karte kann auf einen anderen **freien** Rang gezogen oder per Tap (Karte auswählen, freien Rang antippen) verschoben werden; der alte Rang wird dabei leer.
+- Für belegte Ziele gilt weiterhin 6.3: keine Überschreibung.
+- Zurücklegen in den Pool ist in v1 nicht vorgesehen.
+
+### 6.5 Abschluss
+
+- Sobald alle 10 Ränge belegt sind, erscheint der Abschluss-Screen (ohne automatischen Export).
+- Er zeigt die Ränge 1–10 mit Bild und Name in der finalen Reihenfolge sowie die Buttons „Als PNG speichern“ und „Nochmal starten“ (setzt alles zurück).
+
+## 7. Canvas-PNG-Export
+
+- Der Export entsteht vollständig im Browser per Canvas 2D, ohne Bibliotheken, und wird als PNG heruntergeladen.
+- Inhalt: Titel „NoTakebacks“, Kategoriename, Rangnummern 1–10, Bilder und Namen in der finalen Reihenfolge.
+- Format: Hochformat, 1080 × 1920 px, Systemschriftarten.
+- Dateiname: `notakebacks-<kategorie-id>.png` (z. B. `notakebacks-potatoes.png`).
+- Bilder werden same-origin geladen, damit der Canvas nicht „getainted“ wird; fehlt ein Bild, wird ein Platzhalter gezeichnet und der Export funktioniert weiter.
+
+## 8. UI / Darstellung
+
+- Mobil zuerst, funktioniert genauso auf Desktop.
+- Touch-Ziele mindestens 44 × 44 px; kein reines Hover-Feedback.
+- Kartenbilder mit festem Seitenverhältnis und `object-fit: cover`.
+- Auswahl, Ziel-Ränge und belegte Ränge sind klar unterscheidbar; keine Animation, die Drag oder Tap verzögert.
+
+## 9. Akzeptanzkriterien v1
+
+- [ ] App läuft ohne Build-Step über GitHub Pages (oder lokalen Static-Server).
+- [ ] Genau 10 Karten mit ausschließlich Bild + Name werden angezeigt.
+- [ ] Jeder Rang 1–10 kann genau einmal belegt werden; belegte Ränge sind weder per Drag noch per Tap überschreibbar.
+- [ ] Zuweisen funktioniert per Drag & Drop und per Tap-Fallback.
+- [ ] Zugewiesene Karten lassen sich auf andere freie Ränge verschieben, ohne einen Platz zu überschreiben.
+- [ ] Bei 10/10 belegten Rängen erscheint der Abschluss-Screen mit korrekter Reihenfolge.
+- [ ] PNG-Export lädt eine gültige PNG-Datei mit Titel, Kategorie, Rängen 1–10, Bildern und Namen herunter.
+- [ ] Keine externen Abhängigkeiten, kein Build-Step, keine absoluten Pfade.
+- [ ] Neue Kategorie = neue JSON-Datei + Bildordner (+ Auswahl in `app.js`), ohne Logikumbau.
+
+## 10. Später (v1.1+)
+
+- Weitere Kategorien und Kategorie-Auswahl in der Oberfläche.
+- Ergebnis speichern oder per Link teilen.
+- Vollständige Tastaturbedienung mit Ansagen (ARIA live).

@@ -1,0 +1,12 @@
+# Betriebssystem
+.DS_Store
+Thumbs.db
+
+# Secrets / lokale Konfiguration
+.env
+.env.*
+
+# Editor / Logs
+*.log
+.idea/
+.vscode/
