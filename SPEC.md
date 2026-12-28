@@ -82,6 +82,7 @@ Regeln:
 - Erst nachdem die aktuelle Karte auf einem freien Rang platziert wurde, wird die nächste Karte des Decks aufgedeckt; eine Fortschrittsanzeige („Karte 1 von 10“) zeigt die verbleibenden Entscheidungen.
 - **Drag & Drop:** Karte aus dem Pool auf einen freien Rang ziehen und dort loslassen → Karte ist zugewiesen.
 - **Tap-Fallback:** Karte antippen (wird ausgewählt und hervorgehoben), dann freien Rang antippen → zugewiesen. Erneutes Antippen der Karte hebt die Auswahl auf.
+- **Schnellwahl:** Unter der aktuellen Karte stehen die Ränge 1–10 als kompakte Zahlenleiste. Ein Tap auf einen freien Rang legt die aktuelle Karte direkt ab, ohne Auswahl der Karte und ohne Scrollen. Belegte Ränge zeigen ein kleines Vorschaubild und können angetippt werden, um die dort liegende Karte zum Verschieben auszuwählen; die Zahlenleiste ist auch Drop-Ziel beim Ziehen.
 - **Belegter Rang:** Zuweisen ist nicht möglich. Der Rang bleibt unverändert, die Karte wird nicht abgelegt; kurzes visuelles Feedback (z. B. Rahmen/Wackeln) am Rang.
 - Es gibt **kein Überschreiben, kein Verdrängen und kein automatisches Umsortieren**.
 
