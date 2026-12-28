@@ -21,7 +21,8 @@ const EXPORT_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const state = {
   category: null,
   itemById: new Map(),
-  roundOrder: [],
+  deck: [],
+  currentIndex: 0,
   placed: new Map(),
   selectedId: null,
   completed: false,
@@ -238,15 +239,17 @@ function updateSelectionClasses() {
   });
 }
 
+function getCurrentItem() {
+  if (state.completed) return null;
+  const id = state.deck[state.currentIndex];
+  return id ? state.itemById.get(id) || null : null;
+}
+
 function renderPool() {
-  const placedIds = new Set(state.placed.values());
   dom.pool.replaceChildren();
 
-  state.roundOrder.forEach((id) => {
-    if (placedIds.has(id)) return;
-    const item = state.itemById.get(id);
-    if (item) dom.pool.append(createCardElement(item, true));
-  });
+  const currentItem = getCurrentItem();
+  if (currentItem) dom.pool.append(createCardElement(currentItem, true));
 }
 
 function renderSlots() {
@@ -265,7 +268,8 @@ function renderSlots() {
 }
 
 function updateProgress() {
-  dom.progressText.textContent = `${state.placed.size} / ${SLOT_COUNT} belegt`;
+  const cardNumber = Math.min(state.currentIndex + 1, SLOT_COUNT);
+  dom.progressText.textContent = `Karte ${cardNumber} von ${SLOT_COUNT} · ${state.placed.size} / ${SLOT_COUNT} belegt`;
 }
 
 function renderDraft() {
@@ -311,6 +315,7 @@ function flashInvalid(slot) {
 
 function placeItem(itemId, slotIndex) {
   if (
+    state.completed ||
     !state.itemById.has(itemId) ||
     !Number.isInteger(slotIndex) ||
     slotIndex < 0 ||
@@ -324,13 +329,30 @@ function placeItem(itemId, slotIndex) {
   if (occupant === itemId) return true;
 
   const oldSlot = findSlotOf(itemId);
+  const currentItem = getCurrentItem();
+  const isCurrentCard = Boolean(currentItem && currentItem.id === itemId);
+
+  // Only the current card may be newly placed; already placed cards may still
+  // be moved to another free slot.
+  if (!isCurrentCard && oldSlot === -1) return false;
+  if (isCurrentCard && oldSlot !== -1) return false;
+
   if (oldSlot !== -1) state.placed.delete(oldSlot);
 
   state.placed.set(slotIndex, itemId);
   state.selectedId = null;
-  renderDraft();
 
-  if (state.placed.size === SLOT_COUNT) finishRound();
+  if (isCurrentCard) {
+    state.currentIndex += 1;
+    if (state.currentIndex >= state.deck.length) {
+      finishRound();
+    } else {
+      renderDraft();
+    }
+  } else {
+    renderDraft();
+  }
+
   return true;
 }
 
@@ -627,7 +649,8 @@ function startRound() {
   if (!state.category) return;
 
   const roundItems = drawRound(state.category.items);
-  state.roundOrder = roundItems.map((item) => item.id);
+  state.deck = roundItems.map((item) => item.id);
+  state.currentIndex = 0;
   state.placed = new Map();
   state.selectedId = null;
   state.completed = false;
@@ -642,7 +665,12 @@ function startRound() {
   setExportBusy(false);
   renderDraft();
   updateShareButton();
-  announce('Wähle eine Karte aus und ordne sie einem freien Rang zu.');
+  const firstItem = getCurrentItem();
+  announce(
+    firstItem
+      ? `${firstItem.name} ist aufgedeckt. Ordne die Karte einem freien Rang zu.`
+      : 'Wähle eine Karte aus und ordne sie einem freien Rang zu.',
+  );
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 

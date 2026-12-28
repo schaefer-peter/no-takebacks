@@ -163,7 +163,15 @@ img {
   font-size: 0.8rem;
 }
 
-.pool,
+.pool {
+  display: flex;
+  justify-content: center;
+}
+
+.pool .card--pool {
+  width: min(100%, 280px);
+}
+
 .slots {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -171,14 +179,12 @@ img {
 }
 
 @media (min-width: 600px) {
-  .pool,
   .slots {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 960px) {
-  .pool,
   .slots {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 12px;

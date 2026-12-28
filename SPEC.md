@@ -67,7 +67,7 @@ Regeln:
 ### 6.1 Start
 
 - Die Kategorie-Daten werden per `fetch` geladen; Fehler (nicht ladbar, ungültiges JSON, weniger als 10 Items, doppelte `id`s, ungültige `tier`-Werte oder unsichere Bildpfade) erscheinen als verständliche Meldung.
-- Die 10 Karten werden gemischt und im Pool angezeigt.
+- Die 10 Karten werden vorab gezogen und gemischt (Deck); sichtbar ist immer nur die aktuelle Karte, die übrigen bleiben verdeckt.
 - Die 10 Rang-Plätze sind leer und mit „1“ bis „10“ beschriftet. **Rang 1 ist die beste Platzierung**, Rang 10 die schlechteste.
 - Der Zustand wird nicht gespeichert; ein Neuladen startet den Draft neu.
 
@@ -75,10 +75,11 @@ Regeln:
 
 - Jede Karte zeigt **nur Bild und Name**.
 - Keine Punkte, Sterne, Noten, Beschreibungen, Zutaten, Preise oder sonstige Hinweise auf eine Reihenfolge.
-- Die Reihenfolge im Pool ist zufällig gemischt und bleibt während des Drafts unverändert.
+- Die Reihenfolge des Decks ist zufällig gemischt und bleibt während des Drafts unverändert; kommende Karten sind weder als Bild noch als Name im DOM sichtbar.
 
 ### 6.3 Zuweisen
 
+- Erst nachdem die aktuelle Karte auf einem freien Rang platziert wurde, wird die nächste Karte des Decks aufgedeckt; eine Fortschrittsanzeige („Karte 1 von 10“) zeigt die verbleibenden Entscheidungen.
 - **Drag & Drop:** Karte aus dem Pool auf einen freien Rang ziehen und dort loslassen → Karte ist zugewiesen.
 - **Tap-Fallback:** Karte antippen (wird ausgewählt und hervorgehoben), dann freien Rang antippen → zugewiesen. Erneutes Antippen der Karte hebt die Auswahl auf.
 - **Belegter Rang:** Zuweisen ist nicht möglich. Der Rang bleibt unverändert, die Karte wird nicht abgelegt; kurzes visuelles Feedback (z. B. Rahmen/Wackeln) am Rang.
@@ -113,7 +114,7 @@ Regeln:
 ## 9. Akzeptanzkriterien v1
 
 - [ ] App läuft ohne Build-Step über GitHub Pages (oder lokalen Static-Server).
-- [ ] Genau 10 Karten mit ausschließlich Bild + Name werden angezeigt.
+- [ ] Die 10 Karten werden nacheinander genau einmal gezeigt (jeweils nur die aktuelle Karte mit Bild + Name); erst nach dem Platzieren wird die nächste aufgedeckt.
 - [ ] Jeder Rang 1–10 kann genau einmal belegt werden; belegte Ränge sind weder per Drag noch per Tap überschreibbar.
 - [ ] Zuweisen funktioniert per Drag & Drop und per Tap-Fallback.
 - [ ] Zugewiesene Karten lassen sich auf andere freie Ränge verschieben, ohne einen Platz zu überschreiben.
