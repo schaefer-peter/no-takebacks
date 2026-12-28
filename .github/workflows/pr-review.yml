@@ -1,0 +1,109 @@
+name: AI PR Review (OpenRouter)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    # Skip fork PRs since repository secrets are not available there
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch PR diff and run OpenRouter review
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: anthropic/claude-sonnet-4.5 # Adjust to your preferred ZDR-enabled model
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          cat << 'EOF' > /tmp/review.mjs
+          import fs from "node:fs";
+          import { execSync } from "node:child_process";
+
+          const apiKey = process.env.OPENROUTER_API_KEY;
+          const model = process.env.OPENROUTER_MODEL;
+          const prNumber = process.env.PR_NUMBER;
+
+          if (!apiKey) {
+            console.log("OPENROUTER_API_KEY is not set. Skipping review.");
+            process.exit(0);
+          }
+
+          const diff = execSync(`gh pr diff ${prNumber}`, {
+            encoding: "utf8",
+            maxBuffer: 10 * 1024 * 1024,
+          });
+
+          const truncatedDiff = diff.slice(0, 60000);
+          const spec = fs.existsSync("SPEC.md")
+            ? fs.readFileSync("SPEC.md", "utf8").slice(0, 12000)
+            : "No SPEC.md found.";
+
+          const prompt = [
+            "Du bist ein kritischer Code-Reviewer für das Repository 'no-takebacks'.",
+            "Prüfe den PR-Diff streng gegen SPEC.md und folgende Kriterien:",
+            "- Scope & Merge-Sicherheit: Wurden nur passende Dateien angefasst?",
+            "- Korrektheit: Logikfehler (z. B. doppelte Karten, falsches Shuffle, überschreibbare Slots, fehlender Image-Load-Check beim Canvas-Export)?",
+            "- Pfade & Abhängigkeiten: Nur relative Pfade ('./...') für GitHub Pages, keine Build-Steps, keine externen Hotlinks.",
+            "- Sicherheit & Robustheit: Bei Shell-Skripten Quoting/Slugs/Dry-Run; bei CI-Workflows sicheres Verhalten bei fehlenden Dateien; bei JSON gültige Struktur und eindeutige IDs.",
+            "",
+            "Gib deine Antwort knapp auf Deutsch aus:",
+            "- Verdict: APPROVE oder REQUEST CHANGES",
+            "- Konkrete Befunde mit Dateiname, Stelle, Schweregrad (blocker / minor / nit) und kurzem Fix-Vorschlag.",
+            "",
+            "### SPEC.md",
+            spec,
+            "",
+            "### PR Diff",
+            "```diff",
+            truncatedDiff,
+            "```",
+          ].join("\n");
+
+          const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              "Content-Type": "application/json",
+              "HTTP-Referer": `https://github.com/${process.env.GITHUB_REPOSITORY}`,
+              "X-Title": "no-takebacks PR Review",
+            },
+            body: JSON.stringify({
+              model,
+              provider: {
+                zdr: true,
+                data_collection: "deny",
+              },
+              messages: [{ role: "user", content: prompt }],
+            }),
+          });
+
+          if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(`OpenRouter API error (${response.status}): ${errText}`);
+          }
+
+          const data = await response.json();
+          const reviewText = data.choices?.[0]?.message?.content?.trim();
+
+          if (!reviewText) {
+            throw new Error("OpenRouter returned an empty review response.");
+          }
+
+          const commentBody = `### 🤖 Automatisches PR-Review (\`${model}\`)\n\n${reviewText}`;
+          fs.writeFileSync("/tmp/comment.md", commentBody, "utf8");
+          execSync(`gh pr comment ${prNumber} --body-file /tmp/comment.md`, { stdio: "inherit" });
+          EOF
+
+          node /tmp/review.mjs
