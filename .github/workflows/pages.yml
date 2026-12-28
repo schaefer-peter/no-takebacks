@@ -46,9 +46,18 @@ jobs:
         run: |
           rm -rf _site
           mkdir -p _site
-          for item in index.html style.css app.js data assets; do
+          for item in index.html style.css app.js; do
+            if [ ! -e "$item" ]; then
+              echo "::error::Pflichtdatei $item fehlt!"
+              exit 1
+            fi
+            cp -R "$item" _site/
+          done
+          for item in data assets; do
             if [ -e "$item" ]; then
               cp -R "$item" _site/
+            else
+              echo "::warning::$item nicht vorhanden – wird übersprungen."
             fi
           done
           touch _site/.nojekyll
