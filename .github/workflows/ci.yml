@@ -23,7 +23,7 @@ jobs:
 
       - name: Daten validieren
         run: |
-          if compgen -G "data/*.json" > /dev/null; then
+          if ls data/*.json >/dev/null 2>&1; then
             node scripts/validate-data.mjs
           else
             echo "::notice::Keine data/*.json gefunden – Datenvalidierung wird übersprungen."

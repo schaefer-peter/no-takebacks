@@ -106,10 +106,17 @@ function validateCategory(data) {
           fail(
             `${where}: "image" muss ein relativer Pfad sein, kein URL-Schema/Hotlink ("${image}").`
           );
-        } else if (image.trim().startsWith("/") || image.trim().startsWith("\\")) {
+        } else if (
+          image.trim().startsWith("/") ||
+          image.trim().startsWith("\\") ||
+          image.includes("\\") ||
+          image.trim().split("/").includes("..")
+        ) {
           fail(
-            `${where}: "image" muss ein relativer Pfad ohne führenden Slash sein ("${image}").`
+            `${where}: "image" muss ein sicherer relativer Pfad ohne führenden Slash oder ".." sein ("${image}").`
           );
+        } else if (!existsSync(join(ROOT, image.trim()))) {
+          warn(`${where}: Bilddatei "${image}" nicht gefunden.`);
         }
       }
 
@@ -178,6 +185,7 @@ if (targets.length === 0) {
 
 let errorCount = 0;
 let warningCount = 0;
+const categoryIds = new Set();
 
 for (const { file, display } of targets) {
   let raw;
@@ -199,6 +207,17 @@ for (const { file, display } of targets) {
   }
 
   const { errors, warnings } = validateCategory(data);
+
+  if (isPlainObject(data) && typeof data.id === "string" && data.id.trim() !== "") {
+    if (categoryIds.has(data.id)) {
+      errors.push(
+        `Kategorie-id "${data.id}" wird bereits in einer anderen Datei verwendet.`
+      );
+    } else {
+      categoryIds.add(data.id);
+    }
+  }
+
   warningCount += warnings.length;
   errorCount += errors.length;
 
