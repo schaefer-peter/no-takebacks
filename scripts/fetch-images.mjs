@@ -27,8 +27,9 @@ const MANIFEST_FILE = path.join(ROOT_DIR, 'tmp', 'image-manifest.json');
 const API_URL = 'https://commons.wikimedia.org/w/api.php';
 const USER_AGENT =
   'no-takebacks-image-fetcher/1.0 (https://github.com/schaefer-peter/no-takebacks)';
-const REQUEST_INTERVAL_MS = 500;
+const REQUEST_INTERVAL_MS = 1750;
 const MAX_ATTEMPTS = 3;
+const BUSY_RETRY_BASE_MS = 3500;
 
 const MIME_TO_EXT = {
   'image/jpeg': 'jpg',
@@ -252,9 +253,32 @@ function buildSearchUrl(query) {
     prop: 'imageinfo',
     iiprop: 'url|extmetadata|mime|size',
     iiurlwidth: '1000',
+    maxlag: '5',
     format: 'json',
   });
   return `${API_URL}?${params.toString()}`;
+}
+
+function parseRetryAfter(value) {
+  if (!value) {
+    return null;
+  }
+  const seconds = Number(value);
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    return seconds * 1000;
+  }
+  const timestamp = Date.parse(value);
+  if (Number.isFinite(timestamp)) {
+    return Math.max(0, timestamp - Date.now());
+  }
+  return null;
+}
+
+function retryDelayFor(attempt, error) {
+  if (Number.isFinite(error?.retryDelayMs)) {
+    return error.retryDelayMs;
+  }
+  return retryDelayMs(attempt);
 }
 
 async function fetchJson(url) {
@@ -265,10 +289,18 @@ async function fetchJson(url) {
       const response = await singleFetch(url, {
         Accept: 'application/json',
       });
+      const retryAfterMs = parseRetryAfter(
+        response.headers.get('retry-after'),
+      );
 
       if (!response.ok) {
         const error = new Error(`HTTP ${response.status} bei der API-Abfrage`);
         error.permanent = !isTransientStatus(response.status);
+        if (response.status === 429 || response.status === 503) {
+          error.retryDelayMs =
+            retryAfterMs ?? attempt * BUSY_RETRY_BASE_MS;
+        }
+        // Body konsumieren, um die Verbindung sauber zu schließen.
         await response.text().catch(() => '');
         throw error;
       }
@@ -279,6 +311,10 @@ async function fetchJson(url) {
         const info = data.error.info ? ` – ${data.error.info}` : '';
         const error = new Error(`Wikimedia-API-Fehler ${code}${info}`);
         error.permanent = !isTransientErrorCode(code);
+        if (code === 'cirrussearch-too-busy-error') {
+          error.retryDelayMs =
+            retryAfterMs ?? attempt * BUSY_RETRY_BASE_MS;
+        }
         throw error;
       }
       return data;
@@ -288,7 +324,7 @@ async function fetchJson(url) {
         throw error;
       }
       if (attempt < MAX_ATTEMPTS) {
-        await sleep(retryDelayMs(attempt));
+        await sleep(retryDelayFor(attempt, error));
       }
     }
   }
@@ -387,6 +423,7 @@ async function downloadImage(url, expectedMime) {
       if (!response.ok) {
         const error = new Error(`HTTP ${response.status} beim Bild-Download`);
         error.permanent = !isTransientStatus(response.status);
+        // Body konsumieren, um die Verbindung sauber zu schließen.
         await response.text().catch(() => '');
         throw error;
       }
@@ -595,7 +632,10 @@ async function main() {
         );
       }
     } catch (error) {
-      manifest[item.id] = emptySourceEntry(item, query, 'error');
+      manifest[item.id] = {
+        ...emptySourceEntry(item, query, 'error'),
+        error: error.message,
+      };
       counts.error += 1;
       console.error(`x ${item.id}: error – ${error.message}`);
     }
