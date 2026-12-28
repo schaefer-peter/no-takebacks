@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA_DIR = join(ROOT, "data");
 const VALID_TIERS = new Set(["classic", "staple", "wildcard"]);
-const REQUIRED_FIELDS = ["id", "title", "slots", "items"];
+const DEFAULT_SLOTS = 10;
 
 function isPlainObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -34,23 +34,32 @@ function validateCategory(data) {
     return { errors, warnings };
   }
 
-  for (const field of REQUIRED_FIELDS) {
+  for (const field of ["id", "items"]) {
     if (!hasOwn(data, field)) {
       fail(`Pflichtfeld "${field}" fehlt.`);
     }
+  }
+  const hasTitle = hasOwn(data, "title");
+  const hasName = hasOwn(data, "name");
+  if (!hasTitle && !hasName) {
+    fail('Pflichtfeld "name" (oder "title") fehlt.');
   }
 
   if (hasOwn(data, "id") && (typeof data.id !== "string" || data.id.trim() === "")) {
     fail('"id" muss ein nicht-leerer String sein.');
   }
-  if (hasOwn(data, "title") && (typeof data.title !== "string" || data.title.trim() === "")) {
+  if (hasTitle && (typeof data.title !== "string" || data.title.trim() === "")) {
     fail('"title" muss ein nicht-leerer String sein.');
+  }
+  if (hasName && (typeof data.name !== "string" || data.name.trim() === "")) {
+    fail('"name" muss ein nicht-leerer String sein.');
   }
 
   const slotsValid = Number.isInteger(data.slots) && data.slots > 0;
   if (hasOwn(data, "slots") && !slotsValid) {
     fail('"slots" muss eine positive ganze Zahl sein.');
   }
+  const slots = slotsValid ? data.slots : DEFAULT_SLOTS;
 
   if (hasOwn(data, "items") && !Array.isArray(data.items)) {
     fail('"items" muss ein Array sein.');
@@ -112,10 +121,11 @@ function validateCategory(data) {
       }
     });
 
-    if (slotsValid && data.items.length < data.slots) {
+    if (data.items.length < slots) {
+      const slotSource = slotsValid ? "slots" : "Standard";
       fail(
         `Zu wenige Einträge: ${data.items.length} vorhanden, ` +
-          `mindestens ${data.slots} (slots) erforderlich.`
+          `mindestens ${slots} (${slotSource}) erforderlich.`
       );
     }
 

@@ -5,11 +5,11 @@ Der Workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) läuft be
 ## Was läuft in der CI?
 
 1. **Datenvalidierung:** `node scripts/validate-data.mjs` prüft jede Datei `data/*.json`.
-   - Gültiges JSON und Pflichtfelder `id`, `title`, `slots`, `items`
+   - Gültiges JSON und Pflichtfelder `id`, `name` (oder `title`), `items`
    - Eindeutige Item-`id`s innerhalb einer Kategorie
    - Jedes Item hat `id`, `name` und ein relatives `image` (kein `http://`/`https://`-Hotlink, kein führender Slash)
    - Optionales `tier` nur `"classic"`, `"staple"` oder `"wildcard"`
-   - Mindestens `slots` Einträge in `items`; Warnung bei mehr als 10 Einträgen mit weniger als 4 `"classic"`-Einträgen
+   - Optionales `slots` (positive ganze Zahl, Standard 10); mindestens so viele Einträge in `items`; Warnung bei mehr als 10 Einträgen mit weniger als 4 `"classic"`-Einträgen
    - Existiert keine `data/*.json`, wird die Prüfung mit Hinweis übersprungen (Exit-Code 0)
 2. **Syntaxprüfung:** Falls `app.js` existiert, läuft `node --check app.js`; andernfalls wird die Prüfung mit Hinweis übersprungen.
 
