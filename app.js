@@ -332,8 +332,8 @@ function placeItem(itemId, slotIndex) {
   const currentItem = getCurrentItem();
   const isCurrentCard = Boolean(currentItem && currentItem.id === itemId);
 
-  // Only the current card may be newly placed; already placed cards may still
-  // be moved to another free slot.
+  // Reject placing a non-current card for the first time, and guard against
+  // an already placed current card; placed cards may only be moved.
   if (!isCurrentCard && oldSlot === -1) return false;
   if (isCurrentCard && oldSlot !== -1) return false;
 
