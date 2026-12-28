@@ -48,23 +48,25 @@ Regeln:
     {
       "id": "bratkartoffeln",
       "name": "Bratkartoffeln",
-      "image": "assets/potatoes/bratkartoffeln.jpg"
+      "image": "assets/potatoes/bratkartoffeln.webp",
+      "tier": "classic"
     }
   ]
 }
 ```
 
-- `id`: eindeutiger Slug der Kategorie bzw. des Gerichts.
-- `name`: Anzeigename auf der Karte (und `alt`-Text des Bildes).
-- `image`: relativer Pfad zum Bild in `assets/potatoes/`.
-- v1: genau 10 Einträge in `items` mit eindeutigen `id`s.
+- `id`: eindeutiger Slug der Kategorie (über alle `data/*.json` hinweg) bzw. des Gerichts (innerhalb der Kategorie).
+- `name`: Anzeigename auf der Karte (und `alt`-Text des Bildes). Pflichtfeld der Kategorie und jedes Items.
+- `image`: relativer Pfad zum Bild in `assets/<kategorie>/` – kein URL-Schema/Hotlink, kein führender Slash und kein `..`.
+- `tier` (optional): `"classic"`, `"staple"` oder `"wildcard"`; ohne Angabe wird das Item für die Draft-Auswahl wie `"staple"` behandelt.
+- `items`: mindestens 10 Einträge mit eindeutigen `id`s. Ein optionales `slots` (positive ganze Zahl, Standard 10) legt die Mindestanzahl fest. Datasets mit mehr als 10 Einträgen sind erlaubt; dann sollten mindestens 4 `"classic"`-Einträge vorhanden sein.
 - Später weitere Kategorien: `data/<id>.json` + `assets/<id>/`; die aktive Kategorie wird in `app.js` gewählt, die Logik bleibt gleich.
 
 ## 6. Ablauf & Draft-Regeln
 
 ### 6.1 Start
 
-- Die Kategorie-Daten werden per `fetch` geladen; Fehler (nicht ladbar, ungültiges JSON, nicht genau 10 Items, doppelte `id`s) erscheinen als verständliche Meldung.
+- Die Kategorie-Daten werden per `fetch` geladen; Fehler (nicht ladbar, ungültiges JSON, weniger als 10 Items, doppelte `id`s, ungültige `tier`-Werte oder unsichere Bildpfade) erscheinen als verständliche Meldung.
 - Die 10 Karten werden gemischt und im Pool angezeigt.
 - Die 10 Rang-Plätze sind leer und mit „1“ bis „10“ beschriftet. **Rang 1 ist die beste Platzierung**, Rang 10 die schlechteste.
 - Der Zustand wird nicht gespeichert; ein Neuladen startet den Draft neu.
