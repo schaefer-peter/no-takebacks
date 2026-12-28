@@ -3,14 +3,102 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="NoTakebacks – Blind-Draft-Ranking für Kartoffelgerichte." />
     <title>NoTakebacks</title>
     <link rel="stylesheet" href="style.css" />
     <script src="app.js" defer></script>
   </head>
   <body>
-    <main id="app">
-      <h1>NoTakebacks</h1>
-      <p>Blind-Draft-Ranking – Gerüst steht, Umsetzung folgt laut <a href="SPEC.md">SPEC.md</a> (v1).</p>
+    <main id="app" class="app">
+      <header class="app-header">
+        <p class="app-kicker">Blind-Draft-Ranking</p>
+        <h1 class="app-title">NoTakebacks</h1>
+        <p id="category-label" class="category-label" hidden></p>
+      </header>
+
+      <p id="status" class="status" role="status" aria-live="polite">Gerichte werden geladen …</p>
+
+      <section id="draft-screen" class="screen" aria-label="Blind-Draft" hidden>
+        <div class="draft-meta">
+          <span id="progress-text" class="progress-text">0 / 10 belegt</span>
+        </div>
+
+        <section class="panel pool-panel" aria-labelledby="pool-heading">
+          <div class="panel-head">
+            <h2 id="pool-heading">Gerichte</h2>
+            <p class="panel-hint">Ziehen oder antippen</p>
+          </div>
+          <div id="pool" class="pool"></div>
+        </section>
+
+        <section class="panel slots-panel" aria-labelledby="slots-heading">
+          <div class="panel-head">
+            <h2 id="slots-heading">Deine Rangfolge</h2>
+            <p class="panel-hint">Rang 1 ist die beste Platzierung</p>
+          </div>
+          <div id="slots" class="slots" role="group" aria-label="Ränge 1 bis 10">
+            <button class="slot" type="button" data-slot="0" aria-label="Rang 1, frei">
+              <span class="slot-rank" aria-hidden="true">1</span>
+              <span class="slot-body"></span>
+            </button>
+            <button class="slot" type="button" data-slot="1" aria-label="Rang 2, frei">
+              <span class="slot-rank" aria-hidden="true">2</span>
+              <span class="slot-body"></span>
+            </button>
+            <button class="slot" type="button" data-slot="2" aria-label="Rang 3, frei">
+              <span class="slot-rank" aria-hidden="true">3</span>
+              <span class="slot-body"></span>
+            </button>
+            <button class="slot" type="button" data-slot="3" aria-label="Rang 4, frei">
+              <span class="slot-rank" aria-hidden="true">4</span>
+              <span class="slot-body"></span>
+            </button>
+            <button class="slot" type="button" data-slot="4" aria-label="Rang 5, frei">
+              <span class="slot-rank" aria-hidden="true">5</span>
+              <span class="slot-body"></span>
+            </button>
+            <button class="slot" type="button" data-slot="5" aria-label="Rang 6, frei">
+              <span class="slot-rank" aria-hidden="true">6</span>
+              <span class="slot-body"></span>
+            </button>
+            <button class="slot" type="button" data-slot="6" aria-label="Rang 7, frei">
+              <span class="slot-rank" aria-hidden="true">7</span>
+              <span class="slot-body"></span>
+            </button>
+            <button class="slot" type="button" data-slot="7" aria-label="Rang 8, frei">
+              <span class="slot-rank" aria-hidden="true">8</span>
+              <span class="slot-body"></span>
+            </button>
+            <button class="slot" type="button" data-slot="8" aria-label="Rang 9, frei">
+              <span class="slot-rank" aria-hidden="true">9</span>
+              <span class="slot-body"></span>
+            </button>
+            <button class="slot" type="button" data-slot="9" aria-label="Rang 10, frei">
+              <span class="slot-rank" aria-hidden="true">10</span>
+              <span class="slot-body"></span>
+            </button>
+          </div>
+        </section>
+      </section>
+
+      <section id="result-screen" class="screen result-screen" aria-labelledby="result-heading" hidden>
+        <div class="result-head">
+          <p class="result-kicker">Fertig!</p>
+          <h2 id="result-heading">Deine Top 10</h2>
+          <p id="result-category" class="result-category"></p>
+        </div>
+
+        <ol id="results" class="results"></ol>
+
+        <div class="result-actions">
+          <button id="export-btn" class="btn btn-primary" type="button">Als PNG speichern</button>
+          <button id="share-btn" class="btn btn-secondary" type="button" hidden>Teilen</button>
+          <button id="restart-btn" class="btn btn-secondary" type="button">Nochmal spielen</button>
+        </div>
+        <p id="export-status" class="export-status" role="status" aria-live="polite"></p>
+      </section>
     </main>
+
+    <canvas id="export-canvas" width="1080" height="1920" hidden aria-hidden="true"></canvas>
   </body>
 </html>
