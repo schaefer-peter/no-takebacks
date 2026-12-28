@@ -14,6 +14,7 @@
         <p class="app-kicker">Blind-Draft-Ranking</p>
         <h1 class="app-title">NoTakebacks</h1>
         <p id="category-label" class="category-label" hidden></p>
+        <p id="seed-label" class="seed-label" hidden></p>
       </header>
 
       <p id="status" class="status" role="status" aria-live="polite">Gerichte werden geladen …</p>
@@ -86,12 +87,14 @@
           <p class="result-kicker">Fertig!</p>
           <h2 id="result-heading">Deine Top 10</h2>
           <p id="result-category" class="result-category"></p>
+          <p id="result-seed" class="result-seed" hidden></p>
         </div>
 
         <ol id="results" class="results"></ol>
 
         <div class="result-actions">
           <button id="export-btn" class="btn btn-primary" type="button">Als PNG speichern</button>
+          <button id="copy-link-btn" class="btn btn-secondary" type="button">Gleiche Runde teilen</button>
           <button id="share-btn" class="btn btn-secondary" type="button" hidden>Teilen</button>
           <button id="restart-btn" class="btn btn-secondary" type="button">Nochmal spielen</button>
         </div>

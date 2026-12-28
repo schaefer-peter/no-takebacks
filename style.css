@@ -93,6 +93,15 @@ img {
   font-weight: 700;
 }
 
+.seed-label {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
 .status {
   max-width: 46rem;
   min-height: 1.5em;
@@ -455,6 +464,15 @@ img {
   font-weight: 600;
 }
 
+.result-seed {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
 .results {
   display: flex;
   flex-direction: column;
@@ -548,6 +566,12 @@ img {
   border-color: var(--line-strong);
   background: var(--surface-strong);
   color: var(--ink);
+}
+
+.btn.is-copied {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
 }
 
 .export-status {
