@@ -336,6 +336,32 @@ function updateSlotLabel(slot, index, item) {
   );
 }
 
+function buildQuickSlots() {
+  const buttons = [];
+  for (let index = 0; index < SLOT_COUNT; index += 1) {
+    const button = document.createElement('button');
+    button.className = 'quick-slot';
+    button.type = 'button';
+    button.dataset.slot = String(index);
+    button.setAttribute('aria-label', `Rang ${index + 1}, frei`);
+
+    const thumb = document.createElement('span');
+    thumb.className = 'quick-slot-thumb';
+    thumb.setAttribute('aria-hidden', 'true');
+
+    const rank = document.createElement('span');
+    rank.className = 'quick-slot-rank';
+    rank.setAttribute('aria-hidden', 'true');
+    rank.textContent = String(index + 1);
+
+    button.append(thumb, rank);
+    buttons.push(button);
+  }
+
+  dom.quickSlots.replaceChildren(...buttons);
+  dom.quickSlotButtons = buttons;
+}
+
 function updateSelectionClasses() {
   dom.pool.querySelectorAll('.card[data-item-id]').forEach((card) => {
     const selected = card.dataset.itemId === state.selectedId;
@@ -351,6 +377,15 @@ function updateSelectionClasses() {
     slot.classList.toggle('is-selected', selected);
     const card = slot.querySelector('.card[data-item-id]');
     if (card) card.classList.toggle('is-selected', selected);
+    updateSlotLabel(slot, index, item);
+  });
+
+  dom.quickSlotButtons.forEach((slot, index) => {
+    const itemId = state.placed.get(index);
+    const item = itemId ? state.itemById.get(itemId) : null;
+    const selected = Boolean(item && item.id === state.selectedId);
+
+    slot.classList.toggle('is-selected', selected);
     updateSlotLabel(slot, index, item);
   });
 }
@@ -383,6 +418,25 @@ function renderSlots() {
   updateSelectionClasses();
 }
 
+function renderQuickSlots() {
+  dom.quickSlotButtons.forEach((button, index) => {
+    const itemId = state.placed.get(index);
+    const item = itemId ? state.itemById.get(itemId) : null;
+
+    button.classList.toggle('is-filled', Boolean(item));
+    button.classList.remove('is-drop-target', 'is-invalid');
+
+    const thumb = button.querySelector('.quick-slot-thumb');
+    if (item) {
+      const media = createMedia(item);
+      media.classList.add('quick-slot-media');
+      thumb.replaceChildren(media);
+    } else {
+      thumb.replaceChildren();
+    }
+  });
+}
+
 function updateProgress() {
   const cardNumber = Math.min(state.currentIndex + 1, SLOT_COUNT);
   dom.progressText.textContent = `Karte ${cardNumber} von ${SLOT_COUNT} · ${state.placed.size} / ${SLOT_COUNT} belegt`;
@@ -391,6 +445,7 @@ function updateProgress() {
 function renderDraft() {
   renderPool();
   renderSlots();
+  renderQuickSlots();
   updateProgress();
 }
 
@@ -505,6 +560,20 @@ function handleSlotClick(slotIndex, slot) {
   }
 }
 
+function handleQuickSlotClick(slotIndex, slot) {
+  if (!getOccupant(slotIndex) && !state.selectedId) {
+    const currentItem = getCurrentItem();
+    if (currentItem && placeItem(currentItem.id, slotIndex)) {
+      if (!state.completed) {
+        announce(`${currentItem.name} ist auf Rang ${slotIndex + 1}.`);
+      }
+      return;
+    }
+  }
+
+  handleSlotClick(slotIndex, slot);
+}
+
 function handleClick(event) {
   if (performance.now() < suppressClickUntil) {
     event.preventDefault();
@@ -520,6 +589,12 @@ function handleClick(event) {
     return;
   }
 
+  const quickSlot = event.target.closest('#quick-slots .quick-slot');
+  if (quickSlot) {
+    handleQuickSlotClick(Number(quickSlot.dataset.slot), quickSlot);
+    return;
+  }
+
   const slot = event.target.closest('#slots .slot');
   if (slot) {
     handleSlotClick(Number(slot.dataset.slot), slot);
@@ -530,7 +605,7 @@ function handleClick(event) {
 
 function slotFromPoint(x, y) {
   const element = document.elementFromPoint(x, y);
-  return element ? element.closest('#slots .slot') : null;
+  return element ? element.closest('#slots .slot, #quick-slots .quick-slot') : null;
 }
 
 function beginDrag(gesture) {
@@ -552,10 +627,12 @@ function beginDrag(gesture) {
   gesture.ghost = ghost;
   gesture.sourceCard.classList.add('is-dragging');
   dom.slots.classList.add('is-dragging');
+  dom.quickSlots.classList.add('is-dragging');
 }
 
 function updateDropTarget(x, y) {
   dom.slotButtons.forEach((slot) => slot.classList.remove('is-drop-target'));
+  dom.quickSlotButtons.forEach((slot) => slot.classList.remove('is-drop-target'));
 
   const slot = slotFromPoint(x, y);
   if (!slot) return;
@@ -657,7 +734,9 @@ function finishGesture(event, cancelled) {
   if (gesture.ghost) gesture.ghost.remove();
   gesture.sourceCard.classList.remove('is-dragging');
   dom.slots.classList.remove('is-dragging');
+  dom.quickSlots.classList.remove('is-dragging');
   dom.slotButtons.forEach((slot) => slot.classList.remove('is-drop-target'));
+  dom.quickSlotButtons.forEach((slot) => slot.classList.remove('is-drop-target'));
 
   try {
     gesture.sourceCard.releasePointerCapture(gesture.pointerId);
@@ -1232,6 +1311,8 @@ function cacheDom() {
     draftScreen: document.getElementById('draft-screen'),
     resultScreen: document.getElementById('result-screen'),
     pool: document.getElementById('pool'),
+    quickSlots: document.getElementById('quick-slots'),
+    quickSlotButtons: [],
     slots: document.getElementById('slots'),
     slotButtons: Array.from(document.querySelectorAll('#slots .slot')),
     progressText: document.getElementById('progress-text'),
@@ -1244,6 +1325,7 @@ function cacheDom() {
     exportStatus: document.getElementById('export-status'),
     canvas: document.getElementById('export-canvas'),
   };
+  buildQuickSlots();
 }
 
 function bindEvents() {
