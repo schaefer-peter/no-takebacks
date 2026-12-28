@@ -278,7 +278,7 @@ function retryDelayFor(attempt, error) {
   if (Number.isFinite(error?.retryDelayMs)) {
     return error.retryDelayMs;
   }
-  return Math.min(attempt * 1200, 5000);
+  return retryDelayMs(attempt);
 }
 
 async function fetchJson(url) {
@@ -300,6 +300,7 @@ async function fetchJson(url) {
           error.retryDelayMs =
             retryAfterMs ?? attempt * BUSY_RETRY_BASE_MS;
         }
+        // Body konsumieren, um die Verbindung sauber zu schließen.
         await response.text().catch(() => '');
         throw error;
       }
@@ -422,6 +423,7 @@ async function downloadImage(url, expectedMime) {
       if (!response.ok) {
         const error = new Error(`HTTP ${response.status} beim Bild-Download`);
         error.permanent = !isTransientStatus(response.status);
+        // Body konsumieren, um die Verbindung sauber zu schließen.
         await response.text().catch(() => '');
         throw error;
       }
