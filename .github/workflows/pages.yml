@@ -1,0 +1,70 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  validate-and-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Daten validieren
+        run: |
+          if [ -f scripts/validate-data.mjs ]; then
+            node scripts/validate-data.mjs
+          else
+            echo "::notice::scripts/validate-data.mjs nicht vorhanden – Datenvalidierung wird übersprungen."
+          fi
+
+      - name: app.js syntaktisch prüfen
+        run: |
+          if [ -f app.js ]; then
+            node --check app.js
+          else
+            echo "::notice::app.js nicht vorhanden – Syntaxprüfung wird übersprungen."
+          fi
+
+      - name: Staging-Verzeichnis _site aufbauen
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          for item in index.html style.css app.js data assets; do
+            if [ -e "$item" ]; then
+              cp -R "$item" _site/
+            fi
+          done
+          touch _site/.nojekyll
+
+      - name: Pages-Artifact hochladen
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: validate-and-upload
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
