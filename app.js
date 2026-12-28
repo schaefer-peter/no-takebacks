@@ -404,13 +404,6 @@ function getOccupant(index) {
   return state.placed.get(index) ?? null;
 }
 
-function findSlotOf(itemId) {
-  for (const [index, id] of state.placed) {
-    if (id === itemId) return index;
-  }
-  return -1;
-}
-
 function setSelected(itemId) {
   state.selectedId = itemId;
   updateSelectionClasses();
@@ -444,27 +437,17 @@ function placeItem(itemId, slotIndex) {
   if (occupant && occupant !== itemId) return false;
   if (occupant === itemId) return true;
 
-  const oldSlot = findSlotOf(itemId);
   const currentItem = getCurrentItem();
-  const isCurrentCard = Boolean(currentItem && currentItem.id === itemId);
 
-  // Reject placing a non-current card for the first time, and guard against
-  // an already placed current card; placed cards may only be moved.
-  if (!isCurrentCard && oldSlot === -1) return false;
-  if (isCurrentCard && oldSlot !== -1) return false;
-
-  if (oldSlot !== -1) state.placed.delete(oldSlot);
+  // Placed cards are fixed; only the current pool card may be assigned.
+  if (!currentItem || currentItem.id !== itemId) return false;
 
   state.placed.set(slotIndex, itemId);
   state.selectedId = null;
 
-  if (isCurrentCard) {
-    state.currentIndex += 1;
-    if (state.currentIndex >= state.deck.length) {
-      finishRound();
-    } else {
-      renderDraft();
-    }
+  state.currentIndex += 1;
+  if (state.currentIndex >= state.deck.length) {
+    finishRound();
   } else {
     renderDraft();
   }
@@ -499,8 +482,7 @@ function handleSlotClick(slotIndex, slot) {
       flashInvalid(slot);
       announce('Dieser Rang ist bereits belegt. Bitte wähle einen freien Rang.');
     } else if (placedItem) {
-      setSelected(occupant);
-      announce(`${placedItem.name} ausgewählt. Tippe auf einen freien Rang.`);
+      announce(`${placedItem.name} bleibt auf Rang ${slotIndex + 1} fixiert.`);
     }
     return;
   }
@@ -619,7 +601,7 @@ function handlePointerDown(event) {
   if (event.pointerType === 'mouse' && event.button !== 0) return;
   if (!(event.target instanceof Element)) return;
 
-  const card = event.target.closest('.card[data-item-id]');
+  const card = event.target.closest('#pool .card[data-item-id]');
   if (!card) return;
 
   activeGesture = {

@@ -85,10 +85,10 @@ Regeln:
 - **Belegter Rang:** Zuweisen ist nicht möglich. Der Rang bleibt unverändert, die Karte wird nicht abgelegt; kurzes visuelles Feedback (z. B. Rahmen/Wackeln) am Rang.
 - Es gibt **kein Überschreiben, kein Verdrängen und kein automatisches Umsortieren**.
 
-### 6.4 Korrigieren
+### 6.4 Zugewiesene Karten
 
-- Eine zugewiesene Karte kann auf einen anderen **freien** Rang gezogen oder per Tap (Karte auswählen, freien Rang antippen) verschoben werden; der alte Rang wird dabei leer.
-- Für belegte Ziele gilt weiterhin 6.3: keine Überschreibung.
+- Eine zugewiesene Karte bleibt auf ihrem Rang fixiert und kann weder per Drag noch per Tap auf einen anderen Rang verschoben oder ausgewählt werden.
+- Belegte Ränge sind für die aktuelle Karte keine gültigen Ziele; es gilt weiterhin 6.3: keine Überschreibung.
 - Zurücklegen in den Pool ist in v1 nicht vorgesehen.
 
 ### 6.5 Abschluss
@@ -117,7 +117,7 @@ Regeln:
 - [ ] Die 10 Karten werden nacheinander genau einmal gezeigt (jeweils nur die aktuelle Karte mit Bild + Name); erst nach dem Platzieren wird die nächste aufgedeckt.
 - [ ] Jeder Rang 1–10 kann genau einmal belegt werden; belegte Ränge sind weder per Drag noch per Tap überschreibbar.
 - [ ] Zuweisen funktioniert per Drag & Drop und per Tap-Fallback.
-- [ ] Zugewiesene Karten lassen sich auf andere freie Ränge verschieben, ohne einen Platz zu überschreiben.
+- [ ] Zugewiesene Karten bleiben auf ihrem Rang fixiert und lassen sich nicht innerhalb der Rangfolge verschieben.
 - [ ] Bei 10/10 belegten Rängen erscheint der Abschluss-Screen mit korrekter Reihenfolge.
 - [ ] PNG-Export lädt eine gültige PNG-Datei mit Titel, Kategorie, Rängen 1–10, Bildern und Namen herunter.
 - [ ] Keine externen Abhängigkeiten, kein Build-Step, keine absoluten Pfade.
