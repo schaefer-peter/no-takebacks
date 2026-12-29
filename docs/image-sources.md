@@ -6,19 +6,12 @@ Automatisch erzeugt aus `tmp/image-manifest.json` am 2026-12-28.
 | --- | --- | --- | --- | --- | --- |
 | `bratkartoffeln` | Bratkartoffeln | `cached` | Public domain | Eckhard Polesny ( ? Metzecki at de.wikipedia ) | [Quelle](https://commons.wikimedia.org/wiki/File:Bratkartoffeln_1024_768.jpg) |
 | `chips` | Chips | `cached` | - | - | - |
-| `kartoffel-brownies` | Kartoffel-Brownies | `error` | - | - | - |
 | `kartoffel-burrito` | Kartoffel-Burrito | `not_found` | - | - | - |
-| `kartoffel-eis` | Kartoffel-Eis | `not_found` | - | - | - |
 | `kartoffel-hack-auflauf` | Kartoffel-Hack-Auflauf | `error` | - | - | - |
-| `kartoffel-milkshake` | Kartoffel-Milkshake | `not_found` | - | - | - |
 | `kartoffel-nachos` | Kartoffel-Nachos | `error` | - | - | - |
-| `kartoffel-ramen` | Kartoffel-Ramen | `error` | - | - | - |
-| `kartoffel-schokolade` | Kartoffel-Schokolade | `not_found` | - | - | - |
 | `kartoffel-smileys` | Kartoffel-Smileys | `fetched` | CC BY-SA 4.0 | Nehasmhetre | [Quelle](https://commons.wikimedia.org/wiki/File:POTATO_SMILEYS.jpg) |
 | `kartoffel-spinat-auflauf` | Kartoffel-Spinat-Auflauf | `error` | - | - | - |
-| `kartoffel-sushi` | Kartoffel-Sushi | `not_found` | - | - | - |
 | `kartoffel-tarte` | Kartoffel-Tarte | `error` | - | - | - |
-| `kartoffel-tiramisu` | Kartoffel-Tiramisu | `error` | - | - | - |
 | `kartoffel-waffeln` | Kartoffel-Waffeln | `not_found` | - | - | - |
 | `kartoffelauflauf` | Kartoffelauflauf | `cached` | CC0 | Benoît Prieur | [Quelle](https://commons.wikimedia.org/wiki/File:Une_tartiflette_sortie_du_four.jpg) |
 | `kartoffelbaellchen` | Kartoffelbällchen | `not_found` | - | - | - |
@@ -26,10 +19,8 @@ Automatisch erzeugt aus `tmp/image-manifest.json` am 2026-12-28.
 | `kartoffelcurry` | Kartoffelcurry | `not_found` | - | - | - |
 | `kartoffelgratin` | Kartoffelgratin | `cached` | - | - | - |
 | `kartoffelgulasch` | Kartoffelgulasch | `manual` | custom-generated | local | - |
-| `kartoffelkekse` | Kartoffelkekse | `error` | - | - | - |
 | `kartoffelkloesse` | Kartoffelklöße | `fetched` | CC BY-SA 3.0 | Silar | [Quelle](https://commons.wikimedia.org/wiki/File:08009_Meat_and_Potato_dumplings,_sanok_2011.JPG) |
 | `kartoffelkroketten` | Kartoffelkroketten | `cached` | - | - | - |
-| `kartoffelkuchen` | Kartoffelkuchen | `error` | - | - | - |
 | `kartoffelomelett` | Kartoffelomelett | `not_found` | - | - | - |
 | `kartoffelpfanne` | Kartoffelpfanne | `manual` | custom-generated | local | - |
 | `kartoffelpizza` | Kartoffelpizza | `cached` | - | - | - |
@@ -49,7 +40,6 @@ Automatisch erzeugt aus `tmp/image-manifest.json` am 2026-12-28.
 | `pommes` | Pommes | `cached` | CC0 | Andy Li | [Quelle](https://commons.wikimedia.org/wiki/File:McDonald%27s_Pommes-Frites-Sauce_2025-03-27.jpg) |
 | `reibekuchen` | Reibekuchen | `cached` | - | - | - |
 | `roesti` | Rösti | `cached` | - | - | - |
-| `rohe-kartoffel` | Rohe Kartoffel | `error` | - | - | - |
 | `salzkartoffeln` | Salzkartoffeln | `cached` | CC BY-SA 4.0 | Benreis | [Quelle](https://commons.wikimedia.org/wiki/File:Salzkartoffeln_Edlhof.jpg) |
 | `suesskartoffel-bowl` | Süßkartoffel-Bowl | `manual` | custom-generated | local | - |
 | `suesskartoffel-curry` | Süßkartoffel-Curry | `error` | - | - | - |
