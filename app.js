@@ -1,8 +1,14 @@
 'use strict';
 
-// Category configuration: add a new category by providing data/<id>.json and assets/<id>/.
-const CATEGORY_ID = 'potatoes';
-const DATASET_URL = `data/${CATEGORY_ID}.json`;
+// Category configuration: categories are listed in data/categories/manifest.json.
+const CATEGORY_MANIFEST_URL = 'data/categories/manifest.json';
+const CATEGORY_STORAGE_KEY = 'no-takebacks:category';
+const FALLBACK_CATEGORY = {
+  id: 'potatoes',
+  name: 'Kartoffelgerichte',
+  dataFile: 'data/potatoes.json',
+  assetDir: 'assets/potatoes',
+};
 
 const SLOT_COUNT = 10;
 const CLASSIC_MIN = 3;
@@ -24,6 +30,9 @@ const EXPORT_HEIGHT = 1920;
 const EXPORT_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 const state = {
+  manifest: null,
+  categories: [],
+  categoryEntry: null,
   category: null,
   itemById: new Map(),
   seed: '',
@@ -107,29 +116,213 @@ function validateCategory(data) {
   }
 }
 
-async function loadCategory(url) {
+function normalizeCategoryData(raw, entry) {
+  const assetDir =
+    typeof entry.assetDir === 'string' && entry.assetDir.trim()
+      ? entry.assetDir.trim().replace(/\/+$/, '')
+      : `assets/${entry.id}`;
+  const rawItems = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === 'object' && Array.isArray(raw.items)
+      ? raw.items
+      : null;
+
+  if (!rawItems) {
+    throw new Error('Die Kategorie enthält keine Liste "items".');
+  }
+
+  const base = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const items = rawItems.map((item) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+    const missingImage = item.image === undefined || item.image === null || item.image === '';
+    if (!missingImage) return item;
+    const image =
+      typeof item.id === 'string' && item.id ? `${assetDir}/${item.id}.webp` : item.image;
+    return { ...item, image };
+  });
+
+  const name =
+    (typeof base.name === 'string' && base.name.trim() && base.name) ||
+    (typeof base.title === 'string' && base.title.trim() && base.title) ||
+    entry.name ||
+    entry.id;
+
+  return {
+    ...base,
+    id: typeof base.id === 'string' && base.id.trim() ? base.id : entry.id,
+    name,
+    items,
+  };
+}
+
+function getManifestEntries(manifest) {
+  if (Array.isArray(manifest)) return manifest;
+  if (!manifest || typeof manifest !== 'object') return [];
+  if (Array.isArray(manifest.categories)) return manifest.categories;
+  if (manifest.categories && typeof manifest.categories === 'object') {
+    return Object.entries(manifest.categories).map(([id, entry]) => {
+      if (typeof entry === 'string') return { id, dataFile: entry };
+      return entry && typeof entry === 'object' ? { id, ...entry } : { id };
+    });
+  }
+  return [];
+}
+
+function normalizeManifestEntry(entry) {
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
+  const id = typeof entry.id === 'string' ? entry.id.trim() : '';
+  if (!id) return null;
+
+  const name =
+    (typeof entry.name === 'string' && entry.name.trim() && entry.name.trim()) ||
+    (typeof entry.title === 'string' && entry.title.trim() && entry.title.trim()) ||
+    id;
+  const dataFile = typeof entry.dataFile === 'string' ? entry.dataFile.trim() : '';
+  const assetDir =
+    typeof entry.assetDir === 'string' && entry.assetDir.trim()
+      ? entry.assetDir.trim()
+      : `assets/${id}`;
+
+  return {
+    id,
+    name,
+    dataFile,
+    assetDir,
+    listed: entry.available !== false,
+    available: false,
+    raw: null,
+  };
+}
+
+async function loadManifest() {
   let response;
   try {
-    response = await fetch(url);
+    response = await fetch(CATEGORY_MANIFEST_URL, { cache: 'no-store' });
   } catch {
-    throw new Error(
-      'Die Kategorie-Daten konnten nicht geladen werden. Bitte die App über einen lokalen Webserver oder GitHub Pages öffnen.',
-    );
+    console.warn('Kategorie-Manifest konnte nicht geladen werden; nutze Standardkategorie.');
+    return { defaultCategory: FALLBACK_CATEGORY.id, categories: [FALLBACK_CATEGORY] };
   }
 
   if (!response.ok) {
-    throw new Error(`Die Kategorie-Daten konnten nicht geladen werden (HTTP ${response.status}).`);
+    console.warn(
+      `Kategorie-Manifest konnte nicht geladen werden (HTTP ${response.status}); nutze Standardkategorie.`,
+    );
+    return { defaultCategory: FALLBACK_CATEGORY.id, categories: [FALLBACK_CATEGORY] };
   }
 
-  let data;
+  let manifest;
   try {
-    data = await response.json();
+    manifest = await response.json();
   } catch {
-    throw new Error('Die Kategorie-Daten sind ungültig (kein gültiges JSON).');
+    console.warn('Kategorie-Manifest ist ungültiges JSON; nutze Standardkategorie.');
+    return { defaultCategory: FALLBACK_CATEGORY.id, categories: [FALLBACK_CATEGORY] };
   }
 
-  validateCategory(data);
-  return data;
+  if (!manifest || typeof manifest !== 'object') {
+    console.warn('Kategorie-Manifest ist ungültig; nutze Standardkategorie.');
+    return { defaultCategory: FALLBACK_CATEGORY.id, categories: [FALLBACK_CATEGORY] };
+  }
+
+  return manifest;
+}
+
+async function probeCategory(entry) {
+  if (!entry.listed || !entry.dataFile) return entry;
+
+  try {
+    const response = await fetch(entry.dataFile, { cache: 'no-store' });
+    if (!response.ok) return entry;
+    const raw = await response.json();
+    let name = entry.name;
+    if (name === entry.id && raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      const rawName =
+        (typeof raw.name === 'string' && raw.name.trim() && raw.name.trim()) ||
+        (typeof raw.title === 'string' && raw.title.trim() && raw.title.trim()) ||
+        '';
+      if (rawName) name = rawName;
+    }
+    return { ...entry, name, available: true, raw };
+  } catch {
+    return entry;
+  }
+}
+
+function parseCategoryFromHash(hash) {
+  const rawHash = String(hash || '').replace(/^#/, '');
+  if (!rawHash) return null;
+  try {
+    const params = new URLSearchParams(rawHash);
+    const value = params.get('cat');
+    return value && SLUG_PATTERN.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function readStoredCategory() {
+  try {
+    const value = window.localStorage.getItem(CATEGORY_STORAGE_KEY);
+    return value && SLUG_PATTERN.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function storeCategory(categoryId) {
+  try {
+    window.localStorage.setItem(CATEGORY_STORAGE_KEY, categoryId);
+  } catch {
+    // Storage can be unavailable (private mode, file://, etc.).
+  }
+}
+
+function resolveInitialCategory(categories, manifest) {
+  const available = categories.filter((entry) => entry.available);
+  const candidates = [
+    parseCategoryFromHash(window.location.hash),
+    readStoredCategory(),
+    manifest && typeof manifest.defaultCategory === 'string' ? manifest.defaultCategory : null,
+  ];
+
+  for (const categoryId of candidates) {
+    if (!categoryId) continue;
+    const match = available.find((entry) => entry.id === categoryId);
+    if (match) return match;
+  }
+
+  return available[0] || null;
+}
+
+function updateCategoryHash(categoryId) {
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  params.set('cat', categoryId);
+  const hash = `#${params.toString()}`;
+  if (window.location.hash === hash) return;
+  try {
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}${hash}`,
+    );
+  } catch {
+    window.location.hash = hash;
+  }
+}
+
+function renderCategorySelect(categories, selectedId) {
+  if (!dom.categorySelect) return;
+
+  const options = categories.map((entry) => {
+    const option = document.createElement('option');
+    option.value = entry.id;
+    option.textContent = entry.available ? entry.name : `${entry.name} (bald)`;
+    option.disabled = !entry.available;
+    if (entry.id === selectedId) option.selected = true;
+    return option;
+  });
+
+  dom.categorySelect.replaceChildren(...options);
+  if (selectedId) dom.categorySelect.value = selectedId;
 }
 
 /* Seed handling and deterministic randomness */
@@ -454,6 +647,45 @@ function announce(message) {
 }
 
 /* Draft interactions */
+
+function cancelActiveGesture() {
+  if (!activeGesture) return;
+  const gesture = activeGesture;
+  activeGesture = null;
+
+  if (gesture.scrollFrame) cancelAnimationFrame(gesture.scrollFrame);
+  if (gesture.ghost) gesture.ghost.remove();
+  if (gesture.sourceCard) gesture.sourceCard.classList.remove('is-dragging');
+  if (dom) {
+    dom.slots.classList.remove('is-dragging');
+    dom.quickSlots.classList.remove('is-dragging');
+    dom.slotButtons.forEach((slot) => slot.classList.remove('is-drop-target'));
+    dom.quickSlotButtons.forEach((slot) => slot.classList.remove('is-drop-target'));
+  }
+  try {
+    gesture.sourceCard.releasePointerCapture(gesture.pointerId);
+  } catch {
+    // Ignore if capture was never established.
+  }
+}
+
+function resetDraftState() {
+  cancelActiveGesture();
+  state.deck = [];
+  state.currentIndex = 0;
+  state.placed = new Map();
+  state.selectedId = null;
+  state.completed = false;
+
+  if (dom) {
+    dom.pool.replaceChildren();
+    dom.results.replaceChildren();
+    dom.resultCategory.textContent = '';
+    dom.resultScreen.hidden = true;
+    dom.draftScreen.hidden = true;
+    dom.exportStatus.textContent = '';
+  }
+}
 
 function getOccupant(index) {
   return state.placed.get(index) ?? null;
@@ -868,6 +1100,42 @@ function startNewRound() {
   startRound();
 }
 
+function activateCategory(entry, category) {
+  cancelActiveGesture();
+  state.categoryEntry = entry;
+  state.category = category;
+  state.itemById = new Map(category.items.map((item) => [item.id, item]));
+  resetDraftState();
+  dom.categoryLabel.textContent = category.name;
+  dom.categoryLabel.hidden = false;
+  startRound();
+}
+
+function handleCategoryChange(event) {
+  const categoryId = event.target.value;
+  const entry = state.categories.find(
+    (candidate) => candidate.id === categoryId && candidate.available,
+  );
+  if (!entry) {
+    if (dom.categorySelect) dom.categorySelect.value = state.category ? state.category.id : '';
+    return;
+  }
+
+  let category;
+  try {
+    category = normalizeCategoryData(entry.raw, entry);
+    validateCategory(category);
+  } catch (error) {
+    showError(error);
+    if (dom.categorySelect) dom.categorySelect.value = state.category ? state.category.id : '';
+    return;
+  }
+
+  storeCategory(entry.id);
+  updateCategoryHash(entry.id);
+  activateCategory(entry, category);
+}
+
 /* Canvas PNG export */
 
 function getOrderedItems() {
@@ -1194,13 +1462,16 @@ function showCopyFeedback(message) {
 }
 
 function getShareUrl() {
-  const encodedSeed = encodeURIComponent(state.seed);
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  params.set('seed', state.seed);
+  if (state.category) params.set('cat', state.category.id);
+  const hash = `#${params.toString()}`;
   try {
     const url = new URL(window.location.href);
-    url.hash = `seed=${encodedSeed}`;
+    url.hash = hash;
     return url.toString();
   } catch {
-    return `${window.location.href.split('#')[0]}#seed=${encodedSeed}`;
+    return `${window.location.href.split('#')[0]}${hash}`;
   }
 }
 
@@ -1306,6 +1577,7 @@ function cacheDom() {
     app: document.getElementById('app'),
     status: document.getElementById('status'),
     categoryLabel: document.getElementById('category-label'),
+    categorySelect: document.getElementById('category-select'),
     seedLabel: document.getElementById('seed-label'),
     resultSeed: document.getElementById('result-seed'),
     draftScreen: document.getElementById('draft-screen'),
@@ -1333,6 +1605,7 @@ function bindEvents() {
   state.eventsBound = true;
 
   dom.restartBtn.addEventListener('click', startNewRound);
+  if (dom.categorySelect) dom.categorySelect.addEventListener('change', handleCategoryChange);
   dom.exportBtn.addEventListener('click', handleExportClick);
   dom.shareBtn.addEventListener('click', handleShareClick);
   dom.copyLinkBtn.addEventListener('click', handleCopyLinkClick);
@@ -1363,12 +1636,22 @@ async function init() {
   applySeed(resolveInitialSeed());
 
   try {
-    const category = await loadCategory(DATASET_URL);
-    state.category = category;
-    state.itemById = new Map(category.items.map((item) => [item.id, item]));
-    dom.categoryLabel.textContent = category.name;
-    dom.categoryLabel.hidden = false;
-    startRound();
+    const manifest = await loadManifest();
+    state.manifest = manifest;
+    const entries = getManifestEntries(manifest).map(normalizeManifestEntry).filter(Boolean);
+    state.categories = await Promise.all(entries.map(probeCategory));
+
+    const initial = resolveInitialCategory(state.categories, manifest);
+    if (!initial) {
+      throw new Error('Keine Kategorie verfügbar.');
+    }
+
+    const category = normalizeCategoryData(initial.raw, initial);
+    validateCategory(category);
+    renderCategorySelect(state.categories, initial.id);
+    storeCategory(initial.id);
+    updateCategoryHash(initial.id);
+    activateCategory(initial, category);
   } catch (error) {
     showError(error);
   }
