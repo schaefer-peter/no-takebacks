@@ -219,36 +219,6 @@
       "tier": "wildcard"
     },
     {
-      "id": "rohe-kartoffel",
-      "name": "Rohe Kartoffel",
-      "image": "assets/potatoes/rohe-kartoffel.webp",
-      "tier": "wildcard"
-    },
-    {
-      "id": "kartoffelkuchen",
-      "name": "Kartoffelkuchen",
-      "image": "assets/potatoes/kartoffelkuchen.webp",
-      "tier": "wildcard"
-    },
-    {
-      "id": "kartoffelkekse",
-      "name": "Kartoffelkekse",
-      "image": "assets/potatoes/kartoffelkekse.webp",
-      "tier": "wildcard"
-    },
-    {
-      "id": "kartoffel-eis",
-      "name": "Kartoffel-Eis",
-      "image": "assets/potatoes/kartoffel-eis.webp",
-      "tier": "wildcard"
-    },
-    {
-      "id": "kartoffel-brownies",
-      "name": "Kartoffel-Brownies",
-      "image": "assets/potatoes/kartoffel-brownies.webp",
-      "tier": "wildcard"
-    },
-    {
       "id": "kartoffel-waffeln",
       "name": "Kartoffel-Waffeln",
       "image": "assets/potatoes/kartoffel-waffeln.webp",
@@ -261,18 +231,6 @@
       "tier": "wildcard"
     },
     {
-      "id": "kartoffel-ramen",
-      "name": "Kartoffel-Ramen",
-      "image": "assets/potatoes/kartoffel-ramen.webp",
-      "tier": "wildcard"
-    },
-    {
-      "id": "kartoffel-sushi",
-      "name": "Kartoffel-Sushi",
-      "image": "assets/potatoes/kartoffel-sushi.webp",
-      "tier": "wildcard"
-    },
-    {
       "id": "kartoffel-burrito",
       "name": "Kartoffel-Burrito",
       "image": "assets/potatoes/kartoffel-burrito.webp",
@@ -282,24 +240,6 @@
       "id": "kartoffel-nachos",
       "name": "Kartoffel-Nachos",
       "image": "assets/potatoes/kartoffel-nachos.webp",
-      "tier": "wildcard"
-    },
-    {
-      "id": "kartoffel-schokolade",
-      "name": "Kartoffel-Schokolade",
-      "image": "assets/potatoes/kartoffel-schokolade.webp",
-      "tier": "wildcard"
-    },
-    {
-      "id": "kartoffel-tiramisu",
-      "name": "Kartoffel-Tiramisu",
-      "image": "assets/potatoes/kartoffel-tiramisu.webp",
-      "tier": "wildcard"
-    },
-    {
-      "id": "kartoffel-milkshake",
-      "name": "Kartoffel-Milkshake",
-      "image": "assets/potatoes/kartoffel-milkshake.webp",
       "tier": "wildcard"
     }
   ]

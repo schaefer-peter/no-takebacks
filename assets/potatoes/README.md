@@ -60,17 +60,7 @@ jedes Bild über den relativen Pfad aus `data/potatoes.json`, also
 | `suesskartoffel-bowl.webp` | `suesskartoffel-bowl` | Süßkartoffel-Bowl | staple |
 | `kartoffel-spinat-auflauf.webp` | `kartoffel-spinat-auflauf` | Kartoffel-Spinat-Auflauf | staple |
 | `kartoffel-smileys.webp` | `kartoffel-smileys` | Kartoffel-Smileys | wildcard |
-| `rohe-kartoffel.webp` | `rohe-kartoffel` | Rohe Kartoffel | wildcard |
-| `kartoffelkuchen.webp` | `kartoffelkuchen` | Kartoffelkuchen | wildcard |
-| `kartoffelkekse.webp` | `kartoffelkekse` | Kartoffelkekse | wildcard |
-| `kartoffel-eis.webp` | `kartoffel-eis` | Kartoffel-Eis | wildcard |
-| `kartoffel-brownies.webp` | `kartoffel-brownies` | Kartoffel-Brownies | wildcard |
 | `kartoffel-waffeln.webp` | `kartoffel-waffeln` | Kartoffel-Waffeln | wildcard |
 | `kartoffel-tarte.webp` | `kartoffel-tarte` | Kartoffel-Tarte | wildcard |
-| `kartoffel-ramen.webp` | `kartoffel-ramen` | Kartoffel-Ramen | wildcard |
-| `kartoffel-sushi.webp` | `kartoffel-sushi` | Kartoffel-Sushi | wildcard |
 | `kartoffel-burrito.webp` | `kartoffel-burrito` | Kartoffel-Burrito | wildcard |
 | `kartoffel-nachos.webp` | `kartoffel-nachos` | Kartoffel-Nachos | wildcard |
-| `kartoffel-schokolade.webp` | `kartoffel-schokolade` | Kartoffel-Schokolade | wildcard |
-| `kartoffel-tiramisu.webp` | `kartoffel-tiramisu` | Kartoffel-Tiramisu | wildcard |
-| `kartoffel-milkshake.webp` | `kartoffel-milkshake` | Kartoffel-Milkshake | wildcard |
