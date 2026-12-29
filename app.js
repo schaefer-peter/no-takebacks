@@ -134,6 +134,9 @@ function normalizeCategoryData(raw, entry) {
       throw new Error('Ein Gericht hat keine gültige "id" für den Standard-Bildpfad.');
     }
     const image = `${assetDir}/${item.id}.webp`;
+    if (!isSafeRelativePath(image)) {
+      throw new Error(`Gericht "${item.id}": Standard-Bildpfad ist unsicher.`);
+    }
     return { ...item, image };
   });
 
@@ -161,17 +164,28 @@ function normalizeManifestEntry(entry) {
   if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
   const id = typeof entry.id === 'string' ? entry.id.trim() : '';
   if (!id) return null;
+  if (!SLUG_PATTERN.test(id)) {
+    console.warn(`Kategorie-Eintrag mit ungültiger id "${id}" übersprungen.`);
+    return null;
+  }
 
   const name =
     (typeof entry.name === 'string' && entry.name.trim() && entry.name.trim()) ||
     (typeof entry.title === 'string' && entry.title.trim() && entry.title.trim()) ||
     id;
   const rawDataFile = typeof entry.dataFile === 'string' ? entry.dataFile.trim() : '';
+  if (rawDataFile && !isSafeRelativePath(rawDataFile)) {
+    console.warn(`Kategorie ${id}: ungültiger dataFile "${rawDataFile}" – Kategorie deaktiviert.`);
+  }
   const dataFile = isSafeRelativePath(rawDataFile) ? rawDataFile : '';
   const assetDir =
     typeof entry.assetDir === 'string' && entry.assetDir.trim()
       ? entry.assetDir.trim()
       : `assets/${id}`;
+  if (!isSafeRelativePath(assetDir)) {
+    console.warn(`Kategorie ${id}: ungültiger assetDir "${assetDir}" – Eintrag ignoriert.`);
+    return null;
+  }
 
   return {
     id,
@@ -225,7 +239,8 @@ async function probeCategory(entry) {
     validateCategory(category);
     const name = category.name || entry.name;
     return { ...entry, name, available: true, category };
-  } catch {
+  } catch (error) {
+    console.warn(`Kategorie ${entry.id} konnte nicht geladen werden:`, error);
     return entry;
   }
 }
@@ -663,6 +678,9 @@ function cancelActiveGesture() {
 
 function resetDraftState() {
   cancelActiveGesture();
+  state.category = null;
+  state.categoryEntry = null;
+  state.itemById = new Map();
   state.deck = [];
   state.currentIndex = 0;
   state.placed = new Map();
@@ -676,6 +694,8 @@ function resetDraftState() {
     dom.resultScreen.hidden = true;
     dom.draftScreen.hidden = true;
     dom.exportStatus.textContent = '';
+    dom.categoryLabel.textContent = '';
+    dom.categoryLabel.hidden = true;
   }
 }
 
@@ -1094,10 +1114,10 @@ function startNewRound() {
 
 function activateCategory(entry, category) {
   cancelActiveGesture();
+  resetDraftState();
   state.categoryEntry = entry;
   state.category = category;
   state.itemById = new Map(category.items.map((item) => [item.id, item]));
-  resetDraftState();
   dom.categoryLabel.textContent = category.name;
   dom.categoryLabel.hidden = false;
   startRound();
@@ -1625,7 +1645,14 @@ async function init() {
     const entries = [];
     for (const rawEntry of getManifestEntries(manifest)) {
       const entry = normalizeManifestEntry(rawEntry);
-      if (!entry || seenIds.has(entry.id)) continue;
+      if (!entry) {
+        console.warn('Ungültiger Kategorie-Eintrag im Manifest übersprungen.', rawEntry);
+        continue;
+      }
+      if (seenIds.has(entry.id)) {
+        console.warn(`Doppelte Kategorie-id "${entry.id}" im Manifest übersprungen.`);
+        continue;
+      }
       seenIds.add(entry.id);
       entries.push(entry);
     }
