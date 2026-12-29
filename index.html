@@ -4,7 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="NoTakebacks – Blind-Draft-Ranking für Kartoffelgerichte." />
+    <meta name="theme-color" content="#F3E7CE" />
     <title>NoTakebacks</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    />
     <link rel="stylesheet" href="style.css" />
     <script src="app.js" defer></script>
   </head>
@@ -13,8 +20,10 @@
       <header class="app-header">
         <p class="app-kicker">Blind-Draft-Ranking</p>
         <h1 class="app-title">NoTakebacks</h1>
-        <p id="category-label" class="category-label" hidden></p>
-        <p id="seed-label" class="seed-label" hidden></p>
+        <div class="app-meta">
+          <p id="category-label" class="category-label" hidden></p>
+          <p id="seed-label" class="seed-label" hidden></p>
+        </div>
       </header>
 
       <p id="status" class="status" role="status" aria-live="polite">Gerichte werden geladen …</p>
