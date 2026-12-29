@@ -3,12 +3,6 @@
 // Category configuration: categories are listed in data/categories/manifest.json.
 const CATEGORY_MANIFEST_URL = 'data/categories/manifest.json';
 const CATEGORY_STORAGE_KEY = 'no-takebacks:category';
-const FALLBACK_CATEGORY = {
-  id: 'potatoes',
-  name: 'Kartoffelgerichte',
-  dataFile: 'data/potatoes.json',
-  assetDir: 'assets/potatoes',
-};
 
 const SLOT_COUNT = 10;
 const CLASSIC_MIN = 3;
@@ -136,8 +130,10 @@ function normalizeCategoryData(raw, entry) {
     if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
     const missingImage = item.image === undefined || item.image === null || item.image === '';
     if (!missingImage) return item;
-    const image =
-      typeof item.id === 'string' && item.id ? `${assetDir}/${item.id}.webp` : item.image;
+    if (typeof item.id !== 'string' || !SLUG_PATTERN.test(item.id)) {
+      throw new Error('Ein Gericht hat keine gültige "id" für den Standard-Bildpfad.');
+    }
+    const image = `${assetDir}/${item.id}.webp`;
     return { ...item, image };
   });
 
@@ -158,14 +154,7 @@ function normalizeCategoryData(raw, entry) {
 function getManifestEntries(manifest) {
   if (Array.isArray(manifest)) return manifest;
   if (!manifest || typeof manifest !== 'object') return [];
-  if (Array.isArray(manifest.categories)) return manifest.categories;
-  if (manifest.categories && typeof manifest.categories === 'object') {
-    return Object.entries(manifest.categories).map(([id, entry]) => {
-      if (typeof entry === 'string') return { id, dataFile: entry };
-      return entry && typeof entry === 'object' ? { id, ...entry } : { id };
-    });
-  }
-  return [];
+  return Array.isArray(manifest.categories) ? manifest.categories : [];
 }
 
 function normalizeManifestEntry(entry) {
@@ -177,7 +166,8 @@ function normalizeManifestEntry(entry) {
     (typeof entry.name === 'string' && entry.name.trim() && entry.name.trim()) ||
     (typeof entry.title === 'string' && entry.title.trim() && entry.title.trim()) ||
     id;
-  const dataFile = typeof entry.dataFile === 'string' ? entry.dataFile.trim() : '';
+  const rawDataFile = typeof entry.dataFile === 'string' ? entry.dataFile.trim() : '';
+  const dataFile = isSafeRelativePath(rawDataFile) ? rawDataFile : '';
   const assetDir =
     typeof entry.assetDir === 'string' && entry.assetDir.trim()
       ? entry.assetDir.trim()
@@ -188,9 +178,9 @@ function normalizeManifestEntry(entry) {
     name,
     dataFile,
     assetDir,
-    listed: entry.available !== false,
+    listed: entry.available !== false && Boolean(dataFile),
     available: false,
-    raw: null,
+    category: null,
   };
 }
 
@@ -199,28 +189,26 @@ async function loadManifest() {
   try {
     response = await fetch(CATEGORY_MANIFEST_URL, { cache: 'no-store' });
   } catch {
-    console.warn('Kategorie-Manifest konnte nicht geladen werden; nutze Standardkategorie.');
-    return { defaultCategory: FALLBACK_CATEGORY.id, categories: [FALLBACK_CATEGORY] };
+    throw new Error(
+      'Die Kategorie-Übersicht konnte nicht geladen werden. Bitte die App über einen lokalen Webserver oder GitHub Pages öffnen.',
+    );
   }
 
   if (!response.ok) {
-    console.warn(
-      `Kategorie-Manifest konnte nicht geladen werden (HTTP ${response.status}); nutze Standardkategorie.`,
+    throw new Error(
+      `Die Kategorie-Übersicht konnte nicht geladen werden (HTTP ${response.status}).`,
     );
-    return { defaultCategory: FALLBACK_CATEGORY.id, categories: [FALLBACK_CATEGORY] };
   }
 
   let manifest;
   try {
     manifest = await response.json();
   } catch {
-    console.warn('Kategorie-Manifest ist ungültiges JSON; nutze Standardkategorie.');
-    return { defaultCategory: FALLBACK_CATEGORY.id, categories: [FALLBACK_CATEGORY] };
+    throw new Error('Die Kategorie-Übersicht ist ungültig (kein gültiges JSON).');
   }
 
-  if (!manifest || typeof manifest !== 'object') {
-    console.warn('Kategorie-Manifest ist ungültig; nutze Standardkategorie.');
-    return { defaultCategory: FALLBACK_CATEGORY.id, categories: [FALLBACK_CATEGORY] };
+  if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
+    throw new Error('Die Kategorie-Übersicht ist ungültig.');
   }
 
   return manifest;
@@ -233,15 +221,10 @@ async function probeCategory(entry) {
     const response = await fetch(entry.dataFile, { cache: 'no-store' });
     if (!response.ok) return entry;
     const raw = await response.json();
-    let name = entry.name;
-    if (name === entry.id && raw && typeof raw === 'object' && !Array.isArray(raw)) {
-      const rawName =
-        (typeof raw.name === 'string' && raw.name.trim() && raw.name.trim()) ||
-        (typeof raw.title === 'string' && raw.title.trim() && raw.title.trim()) ||
-        '';
-      if (rawName) name = rawName;
-    }
-    return { ...entry, name, available: true, raw };
+    const category = normalizeCategoryData(raw, entry);
+    validateCategory(category);
+    const name = category.name || entry.name;
+    return { ...entry, name, available: true, category };
   } catch {
     return entry;
   }
@@ -311,6 +294,15 @@ function updateCategoryHash(categoryId) {
 
 function renderCategorySelect(categories, selectedId) {
   if (!dom.categorySelect) return;
+
+  if (categories.length === 0) {
+    const option = document.createElement('option');
+    option.textContent = 'Keine Kategorien verfügbar';
+    option.disabled = true;
+    option.selected = true;
+    dom.categorySelect.replaceChildren(option);
+    return;
+  }
 
   const options = categories.map((entry) => {
     const option = document.createElement('option');
@@ -1114,26 +1106,17 @@ function activateCategory(entry, category) {
 function handleCategoryChange(event) {
   const categoryId = event.target.value;
   const entry = state.categories.find(
-    (candidate) => candidate.id === categoryId && candidate.available,
+    (candidate) => candidate.id === categoryId && candidate.available && candidate.category,
   );
   if (!entry) {
     if (dom.categorySelect) dom.categorySelect.value = state.category ? state.category.id : '';
     return;
   }
 
-  let category;
-  try {
-    category = normalizeCategoryData(entry.raw, entry);
-    validateCategory(category);
-  } catch (error) {
-    showError(error);
-    if (dom.categorySelect) dom.categorySelect.value = state.category ? state.category.id : '';
-    return;
-  }
-
+  if (dom.categorySelect) dom.categorySelect.removeAttribute('aria-invalid');
   storeCategory(entry.id);
   updateCategoryHash(entry.id);
-  activateCategory(entry, category);
+  activateCategory(entry, entry.category);
 }
 
 /* Canvas PNG export */
@@ -1464,7 +1447,7 @@ function showCopyFeedback(message) {
 function getShareUrl() {
   const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
   params.set('seed', state.seed);
-  if (state.category) params.set('cat', state.category.id);
+  if (state.category?.id) params.set('cat', state.category.id);
   const hash = `#${params.toString()}`;
   try {
     const url = new URL(window.location.href);
@@ -1638,20 +1621,29 @@ async function init() {
   try {
     const manifest = await loadManifest();
     state.manifest = manifest;
-    const entries = getManifestEntries(manifest).map(normalizeManifestEntry).filter(Boolean);
+    const seenIds = new Set();
+    const entries = [];
+    for (const rawEntry of getManifestEntries(manifest)) {
+      const entry = normalizeManifestEntry(rawEntry);
+      if (!entry || seenIds.has(entry.id)) continue;
+      seenIds.add(entry.id);
+      entries.push(entry);
+    }
+    if (entries.length > 50) {
+      console.warn(`Kategorie-Manifest enthält ${entries.length} Einträge.`);
+    }
     state.categories = await Promise.all(entries.map(probeCategory));
 
     const initial = resolveInitialCategory(state.categories, manifest);
-    if (!initial) {
+    if (!initial || !initial.category) {
+      renderCategorySelect(state.categories, '');
       throw new Error('Keine Kategorie verfügbar.');
     }
 
-    const category = normalizeCategoryData(initial.raw, initial);
-    validateCategory(category);
     renderCategorySelect(state.categories, initial.id);
     storeCategory(initial.id);
     updateCategoryHash(initial.id);
-    activateCategory(initial, category);
+    activateCategory(initial, initial.category);
   } catch (error) {
     showError(error);
   }
