@@ -1,0 +1,109 @@
+{
+  "id": "clubs-1-3",
+  "name": "Fußballclubs (1.–3. Liga)",
+  "style": "Minimalist flat vector sports icon for a mobile game card. Bold dark-brown outlines (#2B2118), solid warm cream background (#FAF3E0), centered 1:1 square, generous padding, simple recognizable jersey or scarf silhouette. NO crests, NO logos, NO text, NO letters, NO numbers, NO watermark, NO border frame: ",
+  "items": [
+    {
+      "id": "fc-schalke-04",
+      "name": "FC Schalke 04",
+      "image": "assets/clubs/fc-schalke-04.webp",
+      "tier": "classic",
+      "league": 2,
+      "visualPrompt": "royal blue and white striped football jersey icon"
+    },
+    {
+      "id": "borussia-dortmund",
+      "name": "Borussia Dortmund",
+      "image": "assets/clubs/borussia-dortmund.webp",
+      "tier": "classic",
+      "league": 1,
+      "visualPrompt": "bright yellow and black football jersey icon"
+    },
+    {
+      "id": "fc-bayern-muenchen",
+      "name": "FC Bayern München",
+      "image": "assets/clubs/fc-bayern-muenchen.webp",
+      "tier": "classic",
+      "league": 1,
+      "visualPrompt": "deep red and white football jersey icon"
+    },
+    {
+      "id": "hamburger-sv",
+      "name": "Hamburger SV",
+      "image": "assets/clubs/hamburger-sv.webp",
+      "tier": "classic",
+      "league": 2,
+      "visualPrompt": "white, royal blue and black football jersey icon"
+    },
+    {
+      "id": "1-fc-koeln",
+      "name": "1. FC Köln",
+      "image": "assets/clubs/1-fc-koeln.webp",
+      "league": 2,
+      "visualPrompt": "red and white football jersey icon"
+    },
+    {
+      "id": "dynamo-dresden",
+      "name": "SG Dynamo Dresden",
+      "image": "assets/clubs/dynamo-dresden.webp",
+      "league": 3,
+      "visualPrompt": "yellow and black striped football scarf icon"
+    },
+    {
+      "id": "vfb-stuttgart",
+      "name": "VfB Stuttgart",
+      "image": "assets/clubs/vfb-stuttgart.webp",
+      "league": 1,
+      "visualPrompt": "white football jersey with a bold horizontal red chest band icon"
+    },
+    {
+      "id": "werder-bremen",
+      "name": "SV Werder Bremen",
+      "image": "assets/clubs/werder-bremen.webp",
+      "league": 1,
+      "visualPrompt": "emerald green and white football jersey icon"
+    },
+    {
+      "id": "eintracht-frankfurt",
+      "name": "Eintracht Frankfurt",
+      "image": "assets/clubs/eintracht-frankfurt.webp",
+      "league": 1,
+      "visualPrompt": "black and red vertical striped football jersey icon"
+    },
+    {
+      "id": "fortuna-duesseldorf",
+      "name": "Fortuna Düsseldorf",
+      "image": "assets/clubs/fortuna-duesseldorf.webp",
+      "league": 2,
+      "visualPrompt": "red and white football jersey with dark trim icon"
+    },
+    {
+      "id": "hannover-96",
+      "name": "Hannover 96",
+      "image": "assets/clubs/hannover-96.webp",
+      "league": 2,
+      "visualPrompt": "forest green, black and white football scarf icon"
+    },
+    {
+      "id": "1-fc-nuernberg",
+      "name": "1. FC Nürnberg",
+      "image": "assets/clubs/1-fc-nuernberg.webp",
+      "league": 2,
+      "visualPrompt": "crimson red football jersey with subtle dark collar icon"
+    },
+    {
+      "id": "1-fc-saarbruecken",
+      "name": "1. FC Saarbrücken",
+      "image": "assets/clubs/1-fc-saarbruecken.webp",
+      "league": 3,
+      "visualPrompt": "blue and black striped football jersey icon"
+    },
+    {
+      "id": "hansa-rostock",
+      "name": "F.C. Hansa Rostock",
+      "image": "assets/clubs/hansa-rostock.webp",
+      "league": 3,
+      "visualPrompt": "royal blue and white football scarf icon"
+    }
+  ]
+}

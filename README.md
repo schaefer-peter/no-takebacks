@@ -18,8 +18,9 @@ Reines HTML, CSS und JavaScript – kein npm, kein Bundler, keine Abhängigkeite
 - `index.html`
 - `style.css`
 - `app.js`
-- `data/potatoes.json`
-- `assets/potatoes/` (Ablage der lokalen WebP-Bilder, siehe [`assets/potatoes/README.md`](assets/potatoes/README.md))
+- `data/categories/manifest.json`
+- `data/potatoes.json` sowie weitere Kategorien unter `data/categories/`
+- `assets/potatoes/` (Ablage der lokalen WebP-Bilder, siehe [`assets/potatoes/README.md`](assets/potatoes/README.md)) und `assets/<assetDir>/`
 
 ## Lokal starten
 
