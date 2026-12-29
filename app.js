@@ -115,6 +115,9 @@ function normalizeCategoryData(raw, entry) {
     typeof entry.assetDir === 'string' && entry.assetDir.trim()
       ? entry.assetDir.trim().replace(/\/+$/, '')
       : `assets/${entry.id}`;
+  if (!isSafeRelativePath(assetDir)) {
+    throw new Error(`Kategorie "${entry.id}": ungültiger assetDir "${assetDir}".`);
+  }
   const rawItems = Array.isArray(raw)
     ? raw
     : raw && typeof raw === 'object' && Array.isArray(raw.items)
@@ -316,9 +319,11 @@ function renderCategorySelect(categories, selectedId) {
     option.disabled = true;
     option.selected = true;
     dom.categorySelect.replaceChildren(option);
+    dom.categorySelect.disabled = true;
     return;
   }
 
+  dom.categorySelect.disabled = false;
   const options = categories.map((entry) => {
     const option = document.createElement('option');
     option.value = entry.id;
@@ -695,7 +700,6 @@ function resetDraftState() {
     dom.draftScreen.hidden = true;
     dom.exportStatus.textContent = '';
     dom.categoryLabel.textContent = '';
-    dom.categoryLabel.hidden = true;
   }
 }
 
@@ -1655,9 +1659,6 @@ async function init() {
       }
       seenIds.add(entry.id);
       entries.push(entry);
-    }
-    if (entries.length > 50) {
-      console.warn(`Kategorie-Manifest enthält ${entries.length} Einträge.`);
     }
     state.categories = await Promise.all(entries.map(probeCategory));
 
