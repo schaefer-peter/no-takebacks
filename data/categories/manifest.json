@@ -1,0 +1,9 @@
+{
+  "defaultCategory": "potatoes",
+  "categories": [
+    { "id": "potatoes", "label": "Kartoffelgerichte", "dataFile": "data/potatoes.json", "assetDir": "assets/potatoes" },
+    { "id": "clubs-1-3", "label": "Fußballclubs (1.–3. Liga)", "dataFile": "data/categories/clubs-1-3.json", "assetDir": "assets/clubs" },
+    { "id": "car-brands", "label": "Automarken", "dataFile": "data/categories/car-brands.json", "assetDir": "assets/car-brands" },
+    { "id": "fashion-labels", "label": "Modelabels", "dataFile": "data/categories/fashion-labels.json", "assetDir": "assets/fashion-labels" }
+  ]
+}

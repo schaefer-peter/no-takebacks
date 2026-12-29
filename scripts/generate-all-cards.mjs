@@ -8,15 +8,28 @@ if (!apiKey) {
 }
 
 const model = "meta/muse-image-2";
-const outDir = "tmp/raw-images";
-fs.mkdirSync(outDir, { recursive: true });
-
-const { items } = JSON.parse(fs.readFileSync("data/potatoes.json", "utf8"));
+const categoryArg =
+  process.argv.find((a) => a.startsWith("--category="))?.split("=")[1] ?? "potatoes";
 const onlyArg = process.argv.find((a) => a.startsWith("--only="))?.split("=")[1];
 const onlyIds = onlyArg ? new Set(onlyArg.split(",").map((s) => s.trim())) : null;
 
-const stylePrefix =
+const manifest = JSON.parse(fs.readFileSync("data/categories/manifest.json", "utf8"));
+const cat = manifest.categories.find((c) => c.id === categoryArg);
+if (!cat) {
+  console.error(`Unbekannte Kategorie "${categoryArg}" im Manifest.`);
+  process.exit(1);
+}
+
+const rawData = JSON.parse(fs.readFileSync(cat.dataFile, "utf8"));
+const items = Array.isArray(rawData) ? rawData : rawData.items;
+
+const defaultStylePrefix =
   "Minimalist flat vector food illustration for a mobile game card icon. Bold dark-brown outlines (#2B2118), warm golden-yellow and earthy colors with terracotta (#D97724) and mustard (#E09F3E) accents, solid warm cream background (#FAF3E0), centered 1:1 square, generous padding, simple recognizable silhouette. NO text, NO letters, NO numbers, NO watermark, NO border frame: ";
+const stylePrefix = Array.isArray(rawData) ? defaultStylePrefix : (rawData.style ?? defaultStylePrefix);
+
+const outDir =
+  categoryArg === "potatoes" ? "tmp/raw-images" : path.join("tmp/raw-images", categoryArg);
+fs.mkdirSync(outDir, { recursive: true });
 
 let generated = 0;
 let skipped = 0;
@@ -30,6 +43,7 @@ for (const item of items) {
     continue;
   }
 
+  const subject = item.visualPrompt ?? item.name;
   const res = await fetch("https://openrouter.ai/api/v1/images", {
     method: "POST",
     headers: {
@@ -38,7 +52,7 @@ for (const item of items) {
     },
     body: JSON.stringify({
       model,
-      prompt: `${stylePrefix}${item.name}`,
+      prompt: `${stylePrefix}${subject}`,
     }),
   });
 
@@ -70,4 +84,6 @@ for (const item of items) {
   await new Promise((r) => setTimeout(r, 400));
 }
 
-console.log(`\nFertig: ${generated} generiert, ${skipped} übersprungen, Kosten: $${totalCost.toFixed(4)}`);
+console.log(
+  `\nFertig (${categoryArg}): ${generated} generiert, ${skipped} übersprungen, Kosten: $${totalCost.toFixed(4)}`
+);

@@ -1,0 +1,114 @@
+{
+  "category": "fashion-labels",
+  "style": "Minimalist flat vector fashion icon for a mobile game card. Bold dark-brown outlines (#2B2118), solid warm cream background (#FAF3E0), centered 1:1 square, generous padding, simple recognizable abstract garment, accessory, or tailoring motif. NO brand logos, NO monograms, NO text, NO letters, NO numbers, NO watermark, NO border frame: ",
+  "items": [
+    {
+      "id": "adidas",
+      "name": "Adidas",
+      "segment": "Sportswear",
+      "visualPrompt": "terracotta ribbed track jacket with a high stand collar, mustard contrast piping, and muted navy sleeve panels"
+    },
+    {
+      "id": "nike",
+      "name": "Nike",
+      "segment": "Sportswear",
+      "visualPrompt": "chunky running sneaker sole profile in cream and mustard with a swept-back terracotta heel fin"
+    },
+    {
+      "id": "levis",
+      "name": "Levi's",
+      "segment": "Heritage",
+      "visualPrompt": "folded straight-leg denim jeans in muted indigo with mustard contrast stitching and small copper rivets"
+    },
+    {
+      "id": "lacoste",
+      "name": "Lacoste",
+      "segment": "Heritage",
+      "visualPrompt": "classic polo collar in cream with a two-button placket, terracotta tipping, and muted navy trim"
+    },
+    {
+      "id": "burberry",
+      "name": "Burberry",
+      "segment": "Luxury",
+      "visualPrompt": "tailored double-breasted trench coat in warm earth beige with a storm flap, mustard belt, and terracotta buckles"
+    },
+    {
+      "id": "patagonia",
+      "name": "Patagonia",
+      "segment": "Heritage",
+      "visualPrompt": "cozy fleece pullover in terracotta with a half-zip collar, mustard chest pocket, and muted navy binding"
+    },
+    {
+      "id": "zara",
+      "name": "Zara",
+      "segment": "Luxury",
+      "visualPrompt": "cropped tailored blazer in muted earth tweed with sharp shoulders, notch lapels, and one mustard button"
+    },
+    {
+      "id": "uniqlo",
+      "name": "Uniqlo",
+      "segment": "Heritage",
+      "visualPrompt": "folded stack of lightweight knit crewneck sweaters in cream, terracotta, mustard, and muted navy"
+    },
+    {
+      "id": "gucci",
+      "name": "Gucci",
+      "segment": "Luxury",
+      "visualPrompt": "pleated silk neck scarf in mustard and terracotta with muted navy edges and draped tassel ends"
+    },
+    {
+      "id": "prada",
+      "name": "Prada",
+      "segment": "Luxury",
+      "visualPrompt": "structured nylon shoulder bag in muted navy with a flap closure, terracotta strap, and chunky mustard buckle"
+    },
+    {
+      "id": "ralph-lauren",
+      "name": "Ralph Lauren",
+      "segment": "Heritage",
+      "visualPrompt": "layered cable-knit sweater vest in mustard over a cream collared shirt with terracotta tie detail"
+    },
+    {
+      "id": "moncler",
+      "name": "Moncler",
+      "segment": "Luxury",
+      "visualPrompt": "quilted puffer vest in terracotta with horizontal baffles, a high stand collar, and muted navy lining"
+    },
+    {
+      "id": "stone-island",
+      "name": "Stone Island",
+      "segment": "Streetwear",
+      "visualPrompt": "ribbed fisherman beanie in mustard with a folded cuff, terracotta knit crown, and muted earth pom detail"
+    },
+    {
+      "id": "patta",
+      "name": "Patta",
+      "segment": "Streetwear",
+      "visualPrompt": "canvas tote bag in cream with a thick woven shoulder strap, terracotta base, and mustard stitched handle loops"
+    },
+    {
+      "id": "hugo-boss",
+      "name": "Hugo Boss",
+      "segment": "Heritage",
+      "visualPrompt": "crisp dress shirt in cream with a pointed collar, french cuffs, and small terracotta cufflinks"
+    },
+    {
+      "id": "carhartt",
+      "name": "Carhartt",
+      "segment": "Workwear",
+      "visualPrompt": "boxy canvas work jacket in warm earth brown with a mustard corduroy collar and terracotta patch pockets"
+    },
+    {
+      "id": "the-north-face",
+      "name": "The North Face",
+      "segment": "Outdoor",
+      "visualPrompt": "summit expedition backpack in terracotta with a mustard drawcord top, muted navy compression straps, and side pockets"
+    },
+    {
+      "id": "new-balance",
+      "name": "New Balance",
+      "segment": "Sportswear",
+      "visualPrompt": "retro running sneaker in cream and muted earth suede with mesh toe panels, mustard accents, and terracotta heel overlays"
+    }
+  ]
+}
