@@ -1,124 +1,149 @@
 {
-  "category": "car-brands",
+  "id": "car-brands",
+  "name": "Automarken",
   "style": "Minimalist flat vector automotive icon for a mobile game card. Bold dark-brown outlines (#2B2118), solid warm cream background (#FAF3E0), centered 1:1 square, generous padding, simple recognizable abstract automotive motif or silhouette. NO brand logos, NO emblems, NO text, NO letters, NO numbers, NO watermark, NO border frame: ",
   "items": [
     {
       "id": "volkswagen",
       "name": "Volkswagen",
+      "image": "assets/car-brands/volkswagen.webp",
+      "tier": "classic",
       "region": "Deutschland",
       "visualPrompt": "rounded compact hatchback side silhouette with a short roof spoiler, warm terracotta body and neutral metallic wheels"
     },
     {
       "id": "bmw",
       "name": "BMW",
+      "image": "assets/car-brands/bmw.webp",
+      "tier": "classic",
       "region": "Deutschland",
       "visualPrompt": "single classic round headlight with a concentric mustard glow ring and chrome bezel, centered on cream"
     },
     {
       "id": "mercedes-benz",
       "name": "Mercedes-Benz",
+      "image": "assets/car-brands/mercedes-benz.webp",
+      "tier": "classic",
       "region": "Deutschland",
       "visualPrompt": "elegant long sedan side profile with an upright rectangular chrome grille outline, muted metallic silver body"
     },
     {
       "id": "audi",
       "name": "Audi",
+      "image": "assets/car-brands/audi.webp",
+      "tier": "classic",
       "region": "Deutschland",
       "visualPrompt": "sleek low coupe side silhouette with a sharp shoulder crease, deep terracotta paint and dark wheels"
     },
     {
       "id": "porsche",
       "name": "Porsche",
+      "image": "assets/car-brands/porsche.webp",
       "region": "Deutschland",
       "visualPrompt": "wide low sports coupe rear three-quarter silhouette with twin round headlights, mustard yellow body"
     },
     {
       "id": "opel",
       "name": "Opel",
+      "image": "assets/car-brands/opel.webp",
       "region": "Deutschland",
       "visualPrompt": "practical small station wagon profile with a rear hatch and simple roof rails, warm cream and metallic grey tones"
     },
     {
       "id": "ford",
       "name": "Ford",
+      "image": "assets/car-brands/ford.webp",
       "region": "USA",
       "visualPrompt": "classic pickup truck side silhouette with an open cargo bed and chunky wheels, earthy ochre body"
     },
     {
       "id": "toyota",
       "name": "Toyota",
+      "image": "assets/car-brands/toyota.webp",
       "region": "Japan",
       "visualPrompt": "minimalist midsize sedan front view with narrow horizontal headlights, neutral metallic silver body"
     },
     {
       "id": "honda",
       "name": "Honda",
+      "image": "assets/car-brands/honda.webp",
       "region": "Japan",
       "visualPrompt": "compact hatchback silhouette with an exposed turbocharger spiral accent, terracotta body and cream background"
     },
     {
       "id": "nissan",
       "name": "Nissan",
+      "image": "assets/car-brands/nissan.webp",
       "region": "Japan",
       "visualPrompt": "boxy compact crossover silhouette with a floating roof band, warm mustard body and dark alloy wheels"
     },
     {
       "id": "renault",
       "name": "Renault",
+      "image": "assets/car-brands/renault.webp",
       "region": "Frankreich",
       "visualPrompt": "retro rounded city car front view with circular headlights, soft terracotta body and chrome bumper"
     },
     {
       "id": "peugeot",
       "name": "Peugeot",
+      "image": "assets/car-brands/peugeot.webp",
       "region": "Frankreich",
       "visualPrompt": "sculpted compact SUV front silhouette with a tall narrow grille, muted olive-brown body and neutral metallic trim"
     },
     {
       "id": "citroen",
       "name": "Citroën",
+      "image": "assets/car-brands/citroen.webp",
       "region": "Frankreich",
       "visualPrompt": "airy bubble microcar silhouette with oversized windows, warm cream body and mustard accents"
     },
     {
       "id": "fiat",
       "name": "Fiat",
+      "image": "assets/car-brands/fiat.webp",
       "region": "Italien",
       "visualPrompt": "tiny retro two-door city car with a rolled-back fabric roof, sunny mustard body and simple round wheels"
     },
     {
       "id": "volvo",
       "name": "Volvo",
+      "image": "assets/car-brands/volvo.webp",
       "region": "Schweden",
       "visualPrompt": "boxy classic estate wagon profile with a large rear cargo window, muted metallic grey body and terracotta tail accent"
     },
     {
       "id": "skoda",
       "name": "Skoda",
+      "image": "assets/car-brands/skoda.webp",
       "region": "Tschechien",
       "visualPrompt": "practical liftback sedan silhouette with an angled rear hatch, warm taupe body and neutral metallic wheels"
     },
     {
       "id": "hyundai",
       "name": "Hyundai",
+      "image": "assets/car-brands/hyundai.webp",
       "region": "Südkorea",
       "visualPrompt": "angular modern crossover silhouette with geometric wheel arches, terracotta body and dark grey trim"
     },
     {
       "id": "chevrolet",
       "name": "Chevrolet",
+      "image": "assets/car-brands/chevrolet.webp",
       "region": "USA",
       "visualPrompt": "muscular classic muscle car side silhouette with a long hood and wide rear fenders, burnt orange body"
     },
     {
       "id": "jeep",
       "name": "Jeep",
+      "image": "assets/car-brands/jeep.webp",
       "region": "USA",
       "visualPrompt": "rugged off-road boxy SUV silhouette with a spare tire mounted on the rear, earthy olive-brown body"
     },
     {
       "id": "tesla",
       "name": "Tesla",
+      "image": "assets/car-brands/tesla.webp",
       "region": "USA",
       "visualPrompt": "minimalist electric fastback silhouette with a charging plug cable curl, neutral metallic silver body and mustard accent"
     }

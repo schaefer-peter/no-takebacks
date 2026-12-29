@@ -6,7 +6,7 @@ NoTakebacks ist ein Blind-Draft-Ranking als statische Web-App: Nutzerinnen und N
 
 ## 2. Scope v1
 
-- Eine Kategorie: **Kartoffelgerichte** (10 Gerichte).
+- Startkategorie: **Kartoffelgerichte** (10 Gerichte); weitere Kategorien werden über `data/categories/manifest.json` eingebunden und in der Oberfläche auswählbar.
 - Blind-Draft mit den Rängen 1–10; jeder Rang wird genau einmal vergeben, nichts wird überschrieben.
 - Karten zeigen ausschließlich Bild und Name.
 - Bedienung per Drag & Drop, mit Tap-Fallback (Touch).
@@ -15,7 +15,6 @@ NoTakebacks ist ein Blind-Draft-Ranking als statische Web-App: Nutzerinnen und N
 
 ## 3. Nicht in v1
 
-- Weitere Kategorien in der Oberfläche (Struktur und Datenmodell sind darauf vorbereitet).
 - Speichern oder Teilen von Ergebnissen, Konten, Backend, Tracking.
 - Bilder-Upload oder Anlegen/Bearbeiten von Kategorien im Browser.
 - Kommentare, Punkte, Schulnoten oder Teil-Rankings.
@@ -26,8 +25,11 @@ NoTakebacks ist ein Blind-Draft-Ranking als statische Web-App: Nutzerinnen und N
 index.html            Seite, Markup, Canvas-Export-Button
 style.css             komplettes Styling (responsiv, touch-freundlich)
 app.js                gesamte Logik (Daten laden, Draft, Tap/Drag, Export)
-data/potatoes.json    Kategorie + 10 Gerichte
-assets/potatoes/      Bilder der Gerichte
+data/categories/manifest.json   Kategorie-Übersicht (id, name, dataFile, assetDir)
+data/potatoes.json              Startkategorie + 10 Gerichte
+data/categories/<id>.json       Weitere Kategorien
+assets/potatoes/                Bilder der Gerichte
+assets/<assetDir>/              Bilder weiterer Kategorien
 ```
 
 Regeln:
@@ -60,7 +62,24 @@ Regeln:
 - `image`: relativer Pfad zum Bild in `assets/<kategorie>/` – kein URL-Schema/Hotlink, kein führender Slash und kein `..`.
 - `tier` (optional): `"classic"`, `"staple"` oder `"wildcard"`; ohne Angabe wird das Item für die Draft-Auswahl wie `"staple"` behandelt.
 - `items`: mindestens 10 Einträge mit eindeutigen `id`s. Ein optionales `slots` (positive ganze Zahl, Standard 10) legt die Mindestanzahl fest. Datasets mit mehr als 10 Einträgen sind erlaubt; dann sollten mindestens 4 `"classic"`-Einträge vorhanden sein.
-- Später weitere Kategorien: `data/<id>.json` + `assets/<id>/`; die aktive Kategorie wird in `app.js` gewählt, die Logik bleibt gleich.
+- Weitere Kategorien werden in `data/categories/manifest.json` gelistet:
+
+```json
+{
+  "defaultCategory": "potatoes",
+  "categories": [
+    {
+      "id": "potatoes",
+      "name": "Kartoffelgerichte",
+      "dataFile": "data/potatoes.json",
+      "assetDir": "assets/potatoes"
+    }
+  ]
+}
+```
+
+- `id` muss mit der Kategorie-`id` in `dataFile` übereinstimmen; `name` ist der Anzeigename, `dataFile` und optional `assetDir` sind sichere relative Pfade (Standard `assets/<id>`). Die App lädt das Manifest und blendet nicht ladbare Kategorien als „bald“ aus.
+- Neue Kategorie = neuer Eintrag im Manifest + `data/categories/<id>.json` + `assets/<assetDir>/`; die Draft-Logik bleibt gleich.
 
 ## 6. Ablauf & Draft-Regeln
 
@@ -126,6 +145,5 @@ Regeln:
 
 ## 10. Später (v1.1+)
 
-- Weitere Kategorien und Kategorie-Auswahl in der Oberfläche.
 - Ergebnis speichern oder per Link teilen.
 - Vollständige Tastaturbedienung mit Ansagen (ARIA live).

@@ -23,10 +23,10 @@ jobs:
 
       - name: Daten validieren
         run: |
-          if ls data/*.json >/dev/null 2>&1; then
+          if [ -d data ] && find data -type f -name '*.json' | grep -q .; then
             node scripts/validate-data.mjs
           else
-            echo "::notice::Keine data/*.json gefunden – Datenvalidierung wird übersprungen."
+            echo "::notice::Keine data/**/*.json gefunden – Datenvalidierung wird übersprungen."
           fi
 
       - name: app.js syntaktisch prüfen

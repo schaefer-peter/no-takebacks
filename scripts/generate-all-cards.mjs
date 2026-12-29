@@ -21,11 +21,18 @@ if (!cat) {
 }
 
 const rawData = JSON.parse(fs.readFileSync(cat.dataFile, "utf8"));
-const items = Array.isArray(rawData) ? rawData : rawData.items;
+const items = Array.isArray(rawData) ? rawData : rawData?.items;
+if (!Array.isArray(items) || items.length === 0) {
+  console.error(`Kategorie "${categoryArg}" enthält keine items.`);
+  process.exit(1);
+}
 
 const defaultStylePrefix =
   "Minimalist flat vector food illustration for a mobile game card icon. Bold dark-brown outlines (#2B2118), warm golden-yellow and earthy colors with terracotta (#D97724) and mustard (#E09F3E) accents, solid warm cream background (#FAF3E0), centered 1:1 square, generous padding, simple recognizable silhouette. NO text, NO letters, NO numbers, NO watermark, NO border frame: ";
-const stylePrefix = Array.isArray(rawData) ? defaultStylePrefix : (rawData.style ?? defaultStylePrefix);
+const stylePrefix =
+  !Array.isArray(rawData) && typeof rawData?.style === "string" && rawData.style.trim()
+    ? rawData.style
+    : defaultStylePrefix;
 
 const outDir =
   categoryArg === "potatoes" ? "tmp/raw-images" : path.join("tmp/raw-images", categoryArg);
