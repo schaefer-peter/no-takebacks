@@ -1,8 +1,8 @@
 'use strict';
 
-// Category configuration: add a new category by providing data/<id>.json and assets/<id>/.
-const CATEGORY_ID = 'potatoes';
-const DATASET_URL = `data/${CATEGORY_ID}.json`;
+// Category configuration: categories are listed in data/categories/manifest.json.
+const CATEGORY_MANIFEST_URL = 'data/categories/manifest.json';
+const CATEGORY_STORAGE_KEY = 'no-takebacks:category';
 
 const SLOT_COUNT = 10;
 const CLASSIC_MIN = 3;
@@ -24,6 +24,9 @@ const EXPORT_HEIGHT = 1920;
 const EXPORT_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 const state = {
+  manifest: null,
+  categories: [],
+  categoryEntry: null,
   category: null,
   itemById: new Map(),
   seed: '',
@@ -107,29 +110,232 @@ function validateCategory(data) {
   }
 }
 
-async function loadCategory(url) {
+function normalizeCategoryData(raw, entry) {
+  const assetDir =
+    typeof entry.assetDir === 'string' && entry.assetDir.trim()
+      ? entry.assetDir.trim().replace(/\/+$/, '')
+      : `assets/${entry.id}`;
+  if (!isSafeRelativePath(assetDir)) {
+    throw new Error(`Kategorie "${entry.id}": ungültiger assetDir "${assetDir}".`);
+  }
+  const rawItems = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === 'object' && Array.isArray(raw.items)
+      ? raw.items
+      : null;
+
+  if (!rawItems) {
+    throw new Error('Die Kategorie enthält keine Liste "items".');
+  }
+
+  const base = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const items = rawItems.map((item) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+    const missingImage = item.image === undefined || item.image === null || item.image === '';
+    if (!missingImage) return item;
+    if (typeof item.id !== 'string' || !SLUG_PATTERN.test(item.id)) {
+      throw new Error('Ein Gericht hat keine gültige "id" für den Standard-Bildpfad.');
+    }
+    const image = `${assetDir}/${item.id}.webp`;
+    if (!isSafeRelativePath(image)) {
+      throw new Error(`Gericht "${item.id}": Standard-Bildpfad ist unsicher.`);
+    }
+    return { ...item, image };
+  });
+
+  const name =
+    (typeof base.name === 'string' && base.name.trim() && base.name) ||
+    (typeof base.title === 'string' && base.title.trim() && base.title) ||
+    entry.name ||
+    entry.id;
+
+  return {
+    ...base,
+    id: typeof base.id === 'string' && base.id.trim() ? base.id : entry.id,
+    name,
+    items,
+  };
+}
+
+function getManifestEntries(manifest) {
+  if (Array.isArray(manifest)) return manifest;
+  if (!manifest || typeof manifest !== 'object') return [];
+  return Array.isArray(manifest.categories) ? manifest.categories : [];
+}
+
+function normalizeManifestEntry(entry) {
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
+  const id = typeof entry.id === 'string' ? entry.id.trim() : '';
+  if (!id) return null;
+  if (!SLUG_PATTERN.test(id)) {
+    console.warn(`Kategorie-Eintrag mit ungültiger id "${id}" übersprungen.`);
+    return null;
+  }
+
+  const entryName = typeof entry.name === 'string' ? entry.name.trim() : '';
+  const entryTitle = typeof entry.title === 'string' ? entry.title.trim() : '';
+  const name = entryName || entryTitle || id;
+  const rawDataFile = typeof entry.dataFile === 'string' ? entry.dataFile.trim() : '';
+  if (rawDataFile && !isSafeRelativePath(rawDataFile)) {
+    console.warn(`Kategorie ${id}: ungültiger dataFile "${rawDataFile}" – Kategorie deaktiviert.`);
+  }
+  const dataFile = isSafeRelativePath(rawDataFile) ? rawDataFile : '';
+  const assetDir =
+    typeof entry.assetDir === 'string' && entry.assetDir.trim()
+      ? entry.assetDir.trim()
+      : `assets/${id}`;
+  if (!isSafeRelativePath(assetDir)) {
+    console.warn(`Kategorie ${id}: ungültiger assetDir "${assetDir}" – Eintrag ignoriert.`);
+    return null;
+  }
+
+  return {
+    id,
+    name,
+    dataFile,
+    assetDir,
+    listed: entry.available !== false && Boolean(dataFile),
+    available: false,
+    category: null,
+  };
+}
+
+async function loadManifest() {
   let response;
   try {
-    response = await fetch(url);
+    response = await fetch(CATEGORY_MANIFEST_URL, { cache: 'no-store' });
   } catch {
     throw new Error(
-      'Die Kategorie-Daten konnten nicht geladen werden. Bitte die App über einen lokalen Webserver oder GitHub Pages öffnen.',
+      'Die Kategorie-Übersicht konnte nicht geladen werden. Bitte die App über einen lokalen Webserver oder GitHub Pages öffnen.',
     );
   }
 
   if (!response.ok) {
-    throw new Error(`Die Kategorie-Daten konnten nicht geladen werden (HTTP ${response.status}).`);
+    throw new Error(
+      `Die Kategorie-Übersicht konnte nicht geladen werden (HTTP ${response.status}).`,
+    );
   }
 
-  let data;
+  let manifest;
   try {
-    data = await response.json();
+    manifest = await response.json();
   } catch {
-    throw new Error('Die Kategorie-Daten sind ungültig (kein gültiges JSON).');
+    throw new Error('Die Kategorie-Übersicht ist ungültig (kein gültiges JSON).');
   }
 
-  validateCategory(data);
-  return data;
+  if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
+    throw new Error('Die Kategorie-Übersicht ist ungültig.');
+  }
+
+  return manifest;
+}
+
+async function probeCategory(entry) {
+  if (!entry.listed || !entry.dataFile) return entry;
+
+  try {
+    const response = await fetch(entry.dataFile, { cache: 'no-store' });
+    if (!response.ok) return entry;
+    const raw = await response.json();
+    const category = normalizeCategoryData(raw, entry);
+    validateCategory(category);
+    return { ...entry, name: category.name, available: true, category };
+  } catch (error) {
+    console.warn(`Kategorie ${entry.id} konnte nicht geladen werden:`, error);
+    return entry;
+  }
+}
+
+function parseCategoryFromHash(hash) {
+  const rawHash = String(hash || '')
+    .replace(/^#/, '')
+    .replace(/^\?/, '');
+  if (!rawHash) return null;
+  try {
+    const params = new URLSearchParams(rawHash);
+    const value = params.get('cat');
+    return value && SLUG_PATTERN.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function readStoredCategory() {
+  try {
+    const value = window.localStorage.getItem(CATEGORY_STORAGE_KEY);
+    return value && SLUG_PATTERN.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function storeCategory(categoryId) {
+  if (typeof categoryId !== 'string' || !SLUG_PATTERN.test(categoryId)) return;
+  try {
+    window.localStorage.setItem(CATEGORY_STORAGE_KEY, categoryId);
+  } catch {
+    // Storage can be unavailable (private mode, file://, etc.).
+  }
+}
+
+function resolveInitialCategory(categories, manifest) {
+  const available = categories.filter((entry) => entry.available);
+  const candidates = [
+    parseCategoryFromHash(window.location.hash),
+    readStoredCategory(),
+    manifest && typeof manifest.defaultCategory === 'string' ? manifest.defaultCategory : null,
+  ];
+
+  for (const categoryId of candidates) {
+    if (!categoryId) continue;
+    const match = available.find((entry) => entry.id === categoryId);
+    if (match) return match;
+  }
+
+  return available[0] || null;
+}
+
+function updateCategoryHash(categoryId) {
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  params.set('cat', categoryId);
+  const hash = `#${params.toString()}`;
+  if (window.location.hash === hash) return;
+  try {
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}${hash}`,
+    );
+  } catch {
+    window.location.hash = hash;
+  }
+}
+
+function renderCategorySelect(categories, selectedId) {
+  if (!dom.categorySelect) return;
+
+  if (categories.length === 0) {
+    const option = document.createElement('option');
+    option.textContent = 'Keine Kategorien verfügbar';
+    option.disabled = true;
+    option.selected = true;
+    dom.categorySelect.replaceChildren(option);
+    dom.categorySelect.disabled = true;
+    return;
+  }
+
+  dom.categorySelect.disabled = false;
+  const options = categories.map((entry) => {
+    const option = document.createElement('option');
+    option.value = entry.id;
+    option.textContent = entry.available ? entry.name : `${entry.name} (bald)`;
+    option.disabled = !entry.available;
+    if (entry.id === selectedId) option.selected = true;
+    return option;
+  });
+
+  dom.categorySelect.replaceChildren(...options);
+  if (selectedId) dom.categorySelect.value = selectedId;
 }
 
 /* Seed handling and deterministic randomness */
@@ -454,6 +660,51 @@ function announce(message) {
 }
 
 /* Draft interactions */
+
+function cancelActiveGesture() {
+  if (!activeGesture) return;
+  const gesture = activeGesture;
+  activeGesture = null;
+
+  if (gesture.scrollFrame) cancelAnimationFrame(gesture.scrollFrame);
+  if (gesture.ghost) gesture.ghost.remove();
+  if (gesture.sourceCard) gesture.sourceCard.classList.remove('is-dragging');
+  if (dom) {
+    dom.slots.classList.remove('is-dragging');
+    dom.quickSlots.classList.remove('is-dragging');
+    dom.slotButtons.forEach((slot) => slot.classList.remove('is-drop-target'));
+    dom.quickSlotButtons.forEach((slot) => slot.classList.remove('is-drop-target'));
+  }
+  if (gesture.sourceCard) {
+    try {
+      gesture.sourceCard.releasePointerCapture(gesture.pointerId);
+    } catch {
+      // Ignore if capture was never established.
+    }
+  }
+}
+
+function resetDraftState() {
+  cancelActiveGesture();
+  state.category = null;
+  state.categoryEntry = null;
+  state.itemById = new Map();
+  state.deck = [];
+  state.currentIndex = 0;
+  state.placed = new Map();
+  state.selectedId = null;
+  state.completed = false;
+
+  if (dom) {
+    dom.pool.replaceChildren();
+    dom.results.replaceChildren();
+    dom.resultCategory.textContent = '';
+    dom.resultScreen.hidden = true;
+    dom.draftScreen.hidden = true;
+    dom.exportStatus.textContent = '';
+    dom.categoryLabel.textContent = '';
+  }
+}
 
 function getOccupant(index) {
   return state.placed.get(index) ?? null;
@@ -868,6 +1119,33 @@ function startNewRound() {
   startRound();
 }
 
+function activateCategory(entry, category) {
+  cancelActiveGesture();
+  resetDraftState();
+  state.categoryEntry = entry;
+  state.category = category;
+  state.itemById = new Map(category.items.map((item) => [item.id, item]));
+  dom.categoryLabel.textContent = category.name;
+  dom.categoryLabel.hidden = false;
+  startRound();
+}
+
+function handleCategoryChange(event) {
+  const categoryId = event.target.value;
+  const entry = state.categories.find(
+    (candidate) => candidate.id === categoryId && candidate.available && candidate.category,
+  );
+  if (!entry) {
+    if (dom.categorySelect) dom.categorySelect.value = state.category ? state.category.id : '';
+    return;
+  }
+
+  if (dom.categorySelect) dom.categorySelect.removeAttribute('aria-invalid');
+  storeCategory(entry.id);
+  updateCategoryHash(entry.id);
+  activateCategory(entry, entry.category);
+}
+
 /* Canvas PNG export */
 
 function getOrderedItems() {
@@ -1194,13 +1472,16 @@ function showCopyFeedback(message) {
 }
 
 function getShareUrl() {
-  const encodedSeed = encodeURIComponent(state.seed);
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  params.set('seed', state.seed);
+  if (state.category?.id) params.set('cat', state.category.id);
+  const hash = `#${params.toString()}`;
   try {
     const url = new URL(window.location.href);
-    url.hash = `seed=${encodedSeed}`;
+    url.hash = hash;
     return url.toString();
   } catch {
-    return `${window.location.href.split('#')[0]}#seed=${encodedSeed}`;
+    return `${window.location.href.split('#')[0]}${hash}`;
   }
 }
 
@@ -1306,6 +1587,7 @@ function cacheDom() {
     app: document.getElementById('app'),
     status: document.getElementById('status'),
     categoryLabel: document.getElementById('category-label'),
+    categorySelect: document.getElementById('category-select'),
     seedLabel: document.getElementById('seed-label'),
     resultSeed: document.getElementById('result-seed'),
     draftScreen: document.getElementById('draft-screen'),
@@ -1333,6 +1615,7 @@ function bindEvents() {
   state.eventsBound = true;
 
   dom.restartBtn.addEventListener('click', startNewRound);
+  if (dom.categorySelect) dom.categorySelect.addEventListener('change', handleCategoryChange);
   dom.exportBtn.addEventListener('click', handleExportClick);
   dom.shareBtn.addEventListener('click', handleShareClick);
   dom.copyLinkBtn.addEventListener('click', handleCopyLinkClick);
@@ -1349,6 +1632,13 @@ function showError(error) {
   state.completed = false;
   dom.draftScreen.hidden = true;
   dom.resultScreen.hidden = true;
+  if (dom.categorySelect) {
+    dom.categorySelect.disabled = true;
+    const placeholder = dom.categorySelect.querySelector('option');
+    if (placeholder && !placeholder.value) {
+      placeholder.textContent = 'Kategorie nicht verfügbar';
+    }
+  }
   dom.status.classList.add('is-error');
   dom.status.setAttribute('role', 'alert');
   dom.status.textContent =
@@ -1363,12 +1653,35 @@ async function init() {
   applySeed(resolveInitialSeed());
 
   try {
-    const category = await loadCategory(DATASET_URL);
-    state.category = category;
-    state.itemById = new Map(category.items.map((item) => [item.id, item]));
-    dom.categoryLabel.textContent = category.name;
-    dom.categoryLabel.hidden = false;
-    startRound();
+    const manifest = await loadManifest();
+    state.manifest = manifest;
+    const seenIds = new Set();
+    const entries = [];
+    for (const rawEntry of getManifestEntries(manifest)) {
+      const entry = normalizeManifestEntry(rawEntry);
+      if (!entry) {
+        console.warn('Ungültiger Kategorie-Eintrag im Manifest übersprungen.', rawEntry);
+        continue;
+      }
+      if (seenIds.has(entry.id)) {
+        console.warn(`Doppelte Kategorie-id "${entry.id}" im Manifest übersprungen.`);
+        continue;
+      }
+      seenIds.add(entry.id);
+      entries.push(entry);
+    }
+    state.categories = await Promise.all(entries.map(probeCategory));
+
+    const initial = resolveInitialCategory(state.categories, manifest);
+    if (!initial || !initial.category) {
+      renderCategorySelect(state.categories, '');
+      throw new Error('Keine Kategorie verfügbar.');
+    }
+
+    renderCategorySelect(state.categories, initial.id);
+    storeCategory(initial.id);
+    updateCategoryHash(initial.id);
+    activateCategory(initial, initial.category);
   } catch (error) {
     showError(error);
   }
