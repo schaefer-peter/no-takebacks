@@ -172,10 +172,9 @@ function normalizeManifestEntry(entry) {
     return null;
   }
 
-  const name =
-    (typeof entry.name === 'string' && entry.name.trim() && entry.name.trim()) ||
-    (typeof entry.title === 'string' && entry.title.trim() && entry.title.trim()) ||
-    id;
+  const entryName = typeof entry.name === 'string' ? entry.name.trim() : '';
+  const entryTitle = typeof entry.title === 'string' ? entry.title.trim() : '';
+  const name = entryName || entryTitle || id;
   const rawDataFile = typeof entry.dataFile === 'string' ? entry.dataFile.trim() : '';
   if (rawDataFile && !isSafeRelativePath(rawDataFile)) {
     console.warn(`Kategorie ${id}: ungültiger dataFile "${rawDataFile}" – Kategorie deaktiviert.`);
@@ -240,8 +239,7 @@ async function probeCategory(entry) {
     const raw = await response.json();
     const category = normalizeCategoryData(raw, entry);
     validateCategory(category);
-    const name = category.name || entry.name;
-    return { ...entry, name, available: true, category };
+    return { ...entry, name: category.name, available: true, category };
   } catch (error) {
     console.warn(`Kategorie ${entry.id} konnte nicht geladen werden:`, error);
     return entry;
@@ -249,7 +247,9 @@ async function probeCategory(entry) {
 }
 
 function parseCategoryFromHash(hash) {
-  const rawHash = String(hash || '').replace(/^#/, '');
+  const rawHash = String(hash || '')
+    .replace(/^#/, '')
+    .replace(/^\?/, '');
   if (!rawHash) return null;
   try {
     const params = new URLSearchParams(rawHash);
@@ -270,6 +270,7 @@ function readStoredCategory() {
 }
 
 function storeCategory(categoryId) {
+  if (typeof categoryId !== 'string' || !SLUG_PATTERN.test(categoryId)) return;
   try {
     window.localStorage.setItem(CATEGORY_STORAGE_KEY, categoryId);
   } catch {
@@ -674,10 +675,12 @@ function cancelActiveGesture() {
     dom.slotButtons.forEach((slot) => slot.classList.remove('is-drop-target'));
     dom.quickSlotButtons.forEach((slot) => slot.classList.remove('is-drop-target'));
   }
-  try {
-    gesture.sourceCard.releasePointerCapture(gesture.pointerId);
-  } catch {
-    // Ignore if capture was never established.
+  if (gesture.sourceCard) {
+    try {
+      gesture.sourceCard.releasePointerCapture(gesture.pointerId);
+    } catch {
+      // Ignore if capture was never established.
+    }
   }
 }
 
@@ -1629,6 +1632,13 @@ function showError(error) {
   state.completed = false;
   dom.draftScreen.hidden = true;
   dom.resultScreen.hidden = true;
+  if (dom.categorySelect) {
+    dom.categorySelect.disabled = true;
+    const placeholder = dom.categorySelect.querySelector('option');
+    if (placeholder && !placeholder.value) {
+      placeholder.textContent = 'Kategorie nicht verfügbar';
+    }
+  }
   dom.status.classList.add('is-error');
   dom.status.setAttribute('role', 'alert');
   dom.status.textContent =
